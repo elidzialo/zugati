@@ -424,7 +424,7 @@ h2 .cnt{font-size:12px;font-weight:600;background:var(--card);border:1px solid v
 @media (prefers-color-scheme:dark){.bdg .bt small{color:#f3c46a}.bd:not(.got) .bc i{background:color-mix(in srgb,var(--c) 22%,#2a2a2c)}.bdg .bt em{background:#fff;color:#1d1d1f}.bd .bc{background:conic-gradient(#F07C8C calc(var(--p)*1%),rgba(255,255,255,.12) 0)}.bd .bc i{background:#2a2a2c;color:#8a7a5a}.bd span{color:#e3c78a}.bd b{color:#f3c46a}}
 
 /* D 18 Nov 15:47: Coming up - calendar strip of dated items */
-.cal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px;padding:2px 16px 10px;scrollbar-width:none}
+.cal{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px;padding:2px 16px 10px;scrollbar-width:none}
 .cal::-webkit-scrollbar{display:none}
 .dt{flex:0 0 172px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
 .dt .dh{padding:12px 14px 10px;color:#fff;display:flex;align-items:flex-end;gap:10px;position:relative;overflow:hidden}
@@ -436,6 +436,12 @@ h2 .cnt{font-size:12px;font-weight:600;background:var(--card);border:1px solid v
 .dt.now .dh{background:#1D1D1F}.dt.now .cd{background:var(--pink)}
 .dt.now{border-color:var(--pink);box-shadow:0 8px 22px rgba(240,124,140,.25)}
 .dt .its{display:grid;gap:4px;padding:8px}
+/* A2 28 Nov: 'Coming up' cards no longer stretch to the tallest one (big white gaps on phone); '+N more' chip; a 'how soon' bar that fills as the date gets closer */
+.dt .cmore{align-self:flex-start;margin:0 8px 8px;font-size:12px;font-weight:700;color:var(--muted);background:var(--soft);border-radius:20px;padding:3px 10px}
+.dt .soon{height:6px;background:var(--soft);margin:auto 10px 10px;border-radius:6px;overflow:hidden}.dt .soon i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#F07C8C,#e8436a);transform-origin:left;animation:soonin .7s cubic-bezier(.2,1,.4,1) both}
+.dt.now .soon i{animation:soonin .7s cubic-bezier(.2,1,.4,1) both,soonp 1.6s 0.8s ease-in-out infinite}
+@keyframes soonin{from{transform:scaleX(0)}}@keyframes soonp{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.dt .soon i{animation:none}}
 .ev2{display:flex;gap:8px;align-items:flex-start;border:0;background:var(--soft);border-radius:14px;padding:8px 9px;text-align:left;font:inherit;font-size:13px;font-weight:600;line-height:1.35;cursor:pointer;min-height:44px;width:100%;color:var(--ink)}
 .ev2 i{width:9px;height:9px;border-radius:50%;flex:0 0 9px;margin-top:5px}
 .ev2 span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -992,7 +998,7 @@ function calStrip(days){days=days||comingUp();if(!days.length)return `<div class
   let gap='';if(prev!==null){const g=Math.round((x.d-prev)/864e5)-1;if(g>1)gap=`<div class="calgap" aria-hidden="true"><b></b><b></b><b></b>${g}d</div>`}prev=x.d;
   const cd=now?'Today':n===1?'Tomorrow':`In ${n} days`;
   return gap+`<div class="dt ${now?'now':''}" role="listitem"><div class="dh" style="background:${now?'#1D1D1F':pi>=0?GB[pi%4]:'linear-gradient(135deg,#6a4bc4,#4c7de0)'}"><div><div class="dw">${x.d.toLocaleDateString('en-GB',{weekday:'short'})}</div><div class="dn">${x.d.getDate()}<small>${x.d.toLocaleDateString('en-GB',{month:'short'})}</small></div></div><span class="cd">${cd}</span></div>
-  <div class="its">${x.xs.map(e=>`<button class="ev2 ${e.lvl==='urgent'?'urg':''}" ${e.tab?`data-tab="${esc(e.tab)}"`:''}><i style="background:${e.pr>=0?GC[e.pr%4]:'var(--violet)'}"></i><span>${esc(calLabel(e.label))}</span></button>`).join('')}</div></div>`}).join('')}</div>`}
+  <div class="its">${x.xs.map(e=>`<button class="ev2 ${e.lvl==='urgent'?'urg':''}" ${e.tab?`data-tab="${esc(e.tab)}"`:''}><i style="background:${e.pr>=0?GC[e.pr%4]:'var(--violet)'}"></i><span>${esc(calLabel(e.label))}</span></button>`).join('')}</div>${x.more?`<span class="cmore">+${x.more} more</span>`:''}<div class="soon" title="${esc(cd)}" aria-hidden="true"><i style="width:${Math.max(6,100-Math.min(n,14)*7)}%"></i></div></div>`}).join('')}</div>`}
 /* O 18 Nov 17:13: drop the leading date from strip labels - the tile header already says it */
 function calLabel(s){s=String(s).replace(/^((tonight|today)\b[\s:,]*)?(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s+\d{1,2}(st|nd|rd|th)?\s+[a-z]{3,9}\b[\s,:-]*/i,(m,a)=>a?a.replace(/[\s:,]+$/,' '):'').trim();if(/^[A-Z]{4,}\b/.test(s))s=s.replace(/^([A-Z])([A-Z]+)/,(m,a,b)=>a+b.toLowerCase());return s.charAt(0).toUpperCase()+s.slice(1)}
 /* D 18 Nov 18:47: What's new since your last visit. Snapshots per device in localStorage 'sesaSeen' {cur,prev} */

@@ -174,6 +174,25 @@ h2{font-size:21px;margin:30px 0 4px;font-weight:700}
 @media (max-width:620px){.tst{grid-template-columns:1fr 1fr}.tst .tsv.cash{grid-column:1/-1}.tsv .v{font-size:24px}.tpays{grid-template-columns:1fr}.tstrip{padding:12px;margin-left:-4px;margin-right:-4px}}
 /* cash flow chart */
 .cfsay{font-size:16px;line-height:1.45;margin:4px 0 10px}.cfsay b{color:var(--teal)}
+.bday:empty{display:none}.bday{margin-top:14px}
+.bdc{background:linear-gradient(125deg,#045c48,#067d62 55%,#10a37f);color:#fff;border-radius:14px;padding:16px 16px 12px;box-shadow:0 6px 18px rgba(6,125,98,.25);position:relative;overflow:hidden;animation:bdin .6s cubic-bezier(.2,1.3,.5,1) both}
+.bdc:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,102,.35),transparent 70%)}
+@keyframes bdin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.bdt{display:flex;gap:14px;align-items:center;position:relative;z-index:1}
+.bdi{width:56px;height:56px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,#ff9900 65%,#c66f00);display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 0 0 4px rgba(255,214,102,.3);animation:pibob 2.4s ease-in-out infinite}
+.bdk{font-size:14px;font-weight:700;color:#c9f0e2;text-transform:uppercase;letter-spacing:.3px}
+.bdv{font-size:17px;margin:2px 0 6px}.bdv b{font-size:30px;font-weight:800;color:#fff}.bdsep{opacity:.6;margin:0 2px}
+.bdps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bdp{font-weight:800;font-size:14px;border-radius:12px;padding:3px 10px;background:#fff}.bdp.up{color:#067d62}.bdp.dn{color:#cc0c39}
+.bdvs{font-size:13px;color:#d6efe3}.bdn{font-size:14px;color:#e3f4ee;margin-top:6px}
+.bdbars{display:flex;align-items:flex-end;gap:3px;height:48px;margin-top:12px;position:relative;z-index:1}
+.bdbars i{flex:1;background:rgba(255,255,255,.32);border-radius:3px 3px 0 0;transform-origin:bottom;animation:bdgrow .5s both}
+.bdbars i.me{background:linear-gradient(#ffe08a,#ff9900);box-shadow:0 0 10px rgba(255,200,80,.8)}
+@keyframes bdgrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.bdbl{display:flex;justify-content:space-between;font-size:11.5px;color:#bfe6d8;margin-top:3px;position:relative;z-index:1}
+@media(max-width:640px){.bdv b{font-size:26px}.bdi{width:46px;height:46px;font-size:23px}.bdbars{height:40px;gap:2px}}
+@media(prefers-reduced-motion:reduce){.bdc,.bdbars i,.bdi{animation:none}}
+.cfwait{display:inline-block;background:#eef0f1;color:#565f61;border-radius:12px;padding:2px 10px;margin:4px 0 0;font-size:13.5px;font-weight:600}
 .cfsent{display:inline-block;background:#e3f4ee;color:#067d62;border-radius:12px;padding:2px 10px;margin:0 4px 4px 0;font-size:14px}.cfpin{animation:cfpop .5s .6s both cubic-bezier(.3,1.6,.6,1);transform-box:fill-box;transform-origin:center bottom}@keyframes cfpop{from{opacity:0;transform:translateY(8px) scale(.6)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.cfpin{animation:none}}
 .cflg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:6px}.cflg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .cfbar{transform-box:fill-box;animation:cfg .6s ease both}.cfbar.up{transform-origin:bottom}.cfbar.dn{transform-origin:top}
@@ -893,6 +912,7 @@ img.nofoto{object-fit:contain!important;background:#f3f5f5}
       <div class="fivek" id="fivek"></div>
       <div class="tstrip" id="tstrip"></div>
       <div id="didpay"></div>
+      <div class="bday" id="bday"></div>
       <div class="kpis" id="kpis"></div>
       <div class="season" id="seasonbar"></div>
       <div class="rof" id="rof"></div>
@@ -1132,6 +1152,24 @@ function render(){
   renderKpis();renderActs();renderCfo();try{renderPayin()}catch(e){console.error(e)}loadPayx();try{renderToday()}catch(e){console.error(e)}renderBar();setupAsk();renderChips();renderGrid();renderPay();renderWin();renderYear();renderVal();try{renderXmas()}catch(e){console.error(e)}try{renderVTL()}catch(e){console.error(e)}try{renderBF()}catch(e){console.error(e)}try{renderROF()}catch(e){console.error(e)}try{renderUSA()}catch(e){console.error(e)}try{tip3()}catch(e){}
 }
 function per(k){const a=DATA.accounts[ACC];return a&&a.periods.find(p=>p.key===k)||{}}
+/* A2 28 Nov (A3 priority): 'best day this month' hero - yesterday vs every day this month (DATA.daily[ACC] = [[YYYY-MM-DD, sales, profit]]) and vs the same day last week.
+   Yesterday's numbers always come live from accounts (hourly); the daily list only supplies the other days. Shows only when yesterday was the best day (or, with no daily list, 1.3x+ a normal day). */
+function renderBestDay(){const el=$('bday');if(!el)return;el.innerHTML='';const c=DATA.accounts[ACC].currency,y=per('yesterday');if(!(y.sales>0))return;
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const yd=addD(today(),-1),yk=iso(yd),mk=yk.slice(0,7),lk=iso(addD(yd,-7));
+  let D=((DATA.daily||{})[ACC]||[]).filter(r=>r[0]!==yk&&r[0]<yk);D=D.concat([[yk,y.sales,y.net_profit]]);
+  const M=D.filter(r=>r[0].slice(0,7)===mk),others=M.filter(r=>r[0]!==yk),lw=D.find(r=>r[0]===lk);
+  const mtd=per('mtd'),avg=mtd.sales>0?mtd.sales/Math.max(1,today().getDate()):(others.length?others.reduce((a,r)=>a+r[1],0)/others.length:0),x=avg?y.sales/avg:0;
+  const full=others.length>=Math.min(6,yd.getDate()-1),best=full&&others.every(r=>r[1]<y.sales);
+  if(!(best&&M.length>=5)&&!(x>=1.3))return;
+  const dow=yd.getDay(),dd=yd.getDate(),mo=yd.getMonth(),name=mo===10&&dow===5&&dd>=23&&dd<=29?'Black Friday':((mo===10&&dd>=26)||(mo===11&&dd<=2))&&dow===1?'Cyber Monday':yd.toLocaleDateString('en-GB',{weekday:'long'});
+  const pct=(a,b)=>b>0?Math.round((a-b)/b*100):null,ps=lw?pct(y.sales,lw[1]):null,pp=lw?pct(y.net_profit,lw[2]):null,wd=yd.toLocaleDateString('en-GB',{weekday:'long'});
+  const pill=(v,t)=>v==null?'':'<span class="bdp '+(v>=0?'up':'dn')+'">'+(v>=0?'▲':'▼')+' '+Math.abs(v)+'% '+t+'</span>';
+  const mx=Math.max(...M.map(r=>r[1]),1),bars=M.length>=5?'<div class="bdbars" aria-hidden="true">'+M.map((r,i)=>'<i class="'+(r[0]===yk?'me':'')+'" style="height:'+Math.max(6,Math.round(r[1]/mx*100))+'%;animation-delay:'+(i*22)+'ms" title="'+fmtD(new Date(r[0]+'T00:00:00'))+': '+money(r[1],c)+'"></i>').join('')+'</div><div class="bdbl"><span>1 '+yd.toLocaleDateString('en-GB',{month:'short'})+'</span><span>every day this month</span><span>'+esc(name==='Black Friday'||name==='Cyber Monday'?name:'yesterday')+'</span></div>':'';
+  el.innerHTML='<div class="bdc"><div class="bdt"><div class="bdi">🏆</div><div class="bdtx"><div class="bdk">'+(best?esc(name)+' was your best day this month':esc(name)+' was a big day - '+x.toFixed(1)+'x a normal day')+'</div>'+
+    '<div class="bdv"><b>'+money(y.sales,c)+'</b> sales <span class="bdsep">·</span> <b>'+money(y.net_profit,c)+'</b> profit</div>'+
+    '<div class="bdps">'+pill(ps,'sales')+pill(pp,'profit')+(lw?'<span class="bdvs">vs last '+wd+' ('+money(lw[1],c)+')</span>':'')+'</div>'+
+    (avg?'<div class="bdn">That is <b>'+x.toFixed(1)+' times</b> a normal day this month.</div>':'')+'</div></div>'+bars+'</div>'}
 function renderKpis(){
   const a=DATA.accounts[ACC],c=a.currency,p30=per('30d'),td=per('today'),lm=per('lastmonth');
   const hist=DATA.history||{},hp=(hist.profit||[]).slice(-12,-1),hs=(hist.sales||[]).slice(-12,-1);
@@ -1145,6 +1183,7 @@ function renderKpis(){
     '<div class="card kpi"><div class="l">Stock alerts</div><div class="v" style="color:'+(urgent?'var(--red)':'var(--green)')+'">'+urgent+' <span style="font-size:16px;color:var(--muted)">order now</span></div><div class="d">'+(soon?soon+' more to order soon · ':'')+(waitN?waitN+' ordered, waiting · ':'')+'<a href="#products" data-f="now">see them</a></div></div>'
   ].join('');
   $('kpis').querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{FILTER=x.dataset.f;renderChips();renderGrid()});
+  try{renderBestDay()}catch(e){console.error(e);$('bday').innerHTML=''}
   const s=DATA.season||{},sz=[];
   if(s.christmas){const d=daysTo(s.christmas.date);if(d>=0)sz.push('<div class="sz x"><div class="n">'+d+'<small>days</small></div><div class="t"><b>Christmas</b><br>Last December you sold '+money(s.christmas.last_year_sales,'GBP')+' and made '+money(s.christmas.last_year_profit,'GBP')+' profit.'+(()=>{try{const X=xmasCalc();return X?'<br><a class="szx" href="#xmasw">🎄 '+X.ok+' of '+X.R.length+' products last - see the stock check</a>':''}catch(e){return ''}})()+'</div></div>')}
   if(s.valentines){const d=daysTo(s.valentines.date),o=daysTo(s.valentines.peak_from)-(DATA.lead_days||45);sz.push('<div class="sz v"><div class="n">'+d+'<small>days</small></div><div class="t"><b>Valentine\'s Day</b> - your biggest month<br>Last year: '+money(s.valentines.last_year_sales,'GBP')+' sales in 4 weeks. '+(o<=0?'<b>Order stock now</b> to land in time.':'Order stock in the next '+o+' days.')+'</div></div>')}
@@ -1944,6 +1983,7 @@ function renderCashFlow(){const el=$('cashline');if(!el)return;const c=DATA.cfo,
   const slot=(Wd-pl-pr)/(N+0.6),X=i=>pl+slot*(i+0.3),Y=v=>pt+(mx-v)/(mx-mn)*(H-pt-pb),bw=Math.min(slot*0.62,30);let g='';
   const loan=(c.loans_in||[])[0];let li=-1,ri=-1;
   W.forEach((x,i)=>{if(!i)return;const d0=x.d,d1=addD(d0,7);if(loan&&li<0){const ld=new Date(loan.date+'T00:00:00');if(ld>=d0&&ld<d1)li=i;}if(ri<0&&x.pay&&/pay back|repay/i.test(x.pay))ri=i});
+  const rHeld=ri>0&&W[ri].repayHeld?W[ri].repayHeld:0;
   /* A2 27 Nov: no longer pin the loan on next week when it has not come - it is not in these weeks at all */
   const LK=fkInfo(),loanWait=!!(loan&&li<0&&LK&&!LK.landed);
   let SP=[];try{SP=sentPays().map(x=>{const i=W.findIndex((w,j)=>j&&x.t>=w.d&&x.t<addD(w.d,7));return Object.assign({i},x)}).filter(x=>x.i>0)}catch(e){}
@@ -1951,7 +1991,7 @@ function renderCashFlow(){const el=$('cashline');if(!el)return;const c=DATA.cfo,
   const vi=W.map((x,i)=>i&&x.d.getMonth()===1?i:-1).filter(i=>i>0);
   if(vi.length){const a=X(vi[0])-slot/2,b=X(vi[vi.length-1])+slot/2;g+='<rect x="'+a+'" y="'+(pt-24)+'" width="'+(b-a)+'" height="'+(H-pb-pt+24)+'" rx="6" fill="rgba(232,67,106,.08)"/><text x="'+((a+b)/2)+'" y="'+(pt-10)+'" text-anchor="middle" font-size="'+(sm?11:12)+'" font-weight="800" fill="#e8436a">♥ Valentine\'s money</text>'}
   // grid
-  const step=mx-mn>15000?5000:2000;for(let v=Math.ceil(mn/step)*step;v<=mx;v+=step){g+='<line x1="'+pl+'" x2="'+(Wd-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+(v===0?'#9aa':'#eee')+'"'+(v===0?' stroke-width="1.5"':'')+'/><text x="'+(pl-5)+'" y="'+(Y(v)+4)+'" font-size="11" fill="#888" text-anchor="end">'+(v<0?'-':'')+'£'+Math.abs(v/1000)+'k</text>'}
+  const step=mx-mn>15000?5000:2000;for(let v=Math.ceil(mn/step)*step;v<=mx;v+=step){g+='<line x1="'+pl+'" x2="'+(Wd-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+(v===0?'#9aa':'#eee')+'"'+(v===0?' stroke-width="1.5"':'')+'/><text x="'+(pl-5)+'" y="'+(Y(v)+4)+'" font-size="11" fill="#888" text-anchor="end">'+(v<0?'-':'')+'£'+(v?Math.abs(v/1000)+'k':'0')+'</text>'}
   // bars
   W.forEach((x,i)=>{if(!i)return;const cx=X(i),y0=Y(0);
     if(x.in>0){const y=Y(x.in),sp=SP.filter(s=>s.i===i);g+='<rect class="cfbar up" style="animation-delay:'+(i*35)+'ms" x="'+(cx-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+(y0-y)+'" rx="3" fill="'+(i===li?'#0b9e7c':'#5cc4a4')+'"><title>Week of '+fmtD(x.d)+' - money in £'+n0(x.in)+'</title></rect>';
@@ -1978,13 +2018,17 @@ function renderCashFlow(){const el=$('cashline');if(!el)return;const c=DATA.cfo,
   if(li>0){const lb=(loan.gbp>=1000?'£'+Math.round(loan.gbp/1000)+'k':'£'+n0(loan.gbp));g+=flag(li,Y(W[li].in),lb+' loan in','#067d62',true)}
   SP.forEach(s=>{if(s.i===li)return;const x=W[s.i],cx=Math.min(Math.max(X(s.i),pl+66),Wd-pr-66),ty=Y(x.in)-14,tw=132,txt='💷 £'+n0(s.amt)+' · '+s.t.getDate()+' '+s.t.toLocaleDateString('en-GB',{month:'short'});
     g+='<g class="cfpin"><line x1="'+X(s.i)+'" x2="'+X(s.i)+'" y1="'+(ty+6)+'" y2="'+Y(x.in)+'" stroke="#067d62" stroke-width="1.5"/><rect x="'+(cx-tw/2)+'" y="'+(ty-15)+'" width="'+tw+'" height="22" rx="11" fill="#067d62"/><text x="'+cx+'" y="'+(ty+1)+'" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">'+txt+'</text></g>'});
-  if(ri>0){g+=flag(ri,Y(-W[ri].out),'£5k paid back','#cc0c39',false)}
+  if(ri>0&&!rHeld){g+=flag(ri,Y(-W[ri].out),'£5k paid back','#cc0c39',false)}
+  /* A2 28 Nov: loan not in yet - ghost outline where the pay-back would go, grey 'not in yet' pill, no money taken */
+  if(rHeld){const cx=X(ri),y0=Y(-W[ri].out),y1=Y(-W[ri].out-rHeld),tw=sm?118:132,lx=Math.min(Math.max(cx,pl+tw/2),Wd-pr-tw/2);
+    g+='<rect x="'+(cx-bw/2)+'" y="'+y0+'" width="'+bw+'" height="'+(y1-y0)+'" rx="3" fill="none" stroke="#9aa3a6" stroke-width="1.5" stroke-dasharray="4 3"><title>£'+n0(rHeld)+' pay-back - only if the loan comes in. Not counted.</title></rect>';
+    g+='<g><rect x="'+(lx-tw/2)+'" y="'+(y1+6)+'" width="'+tw+'" height="20" rx="10" fill="#8d9699"/><text x="'+lx+'" y="'+(y1+20)+'" text-anchor="middle" font-size="'+(sm?10.5:11.5)+'" font-weight="800" fill="#fff">⏳ £5k not in yet</text></g>'}
   const pk=W.reduce((b,x,i)=>x.b>W[b].b?i:b,0);g+='<text x="'+Math.min(X(pk),Wd-pr-30)+'" y="'+(Y(W[pk].b)-12<pt+4?Y(W[pk].b)+22:Y(W[pk].b)-12)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#007185" paint-order="stroke" stroke="#fff" stroke-width="3">£'+(W[pk].b/1000).toFixed(1)+'k</text>';
   el.innerHTML='<svg viewBox="0 0 '+Wd+' '+H+'" width="100%" role="img" aria-label="Cash flow chart">'+g+'</svg><div class="cflg"><span><i style="background:#5cc4a4"></i>Money in</span><span><i style="background:#f08a9c"></i>Money out</span>'+(SP.length?'<span><i style="background:#067d62"></i>Already sent by Amazon</span>':'')+(heldG>0?'<span><i style="background:repeating-linear-gradient(45deg,#8d9699 0 2px,#c9cfd1 2px 5px)"></i>Held by Amazon (~£'+n0(heldG)+')</span>':'')+'<span><i style="background:#007185;height:4px;vertical-align:3px"></i>Cash in the bank</span><span><i style="background:none;border-top:2px dashed #c45500;height:0;border-radius:0;vertical-align:3px"></i>Keep above this</span></div>';
   // one sentence
   const rest=W.slice(1),low=rest.reduce((b,x)=>x.b<b.b?x:b,rest[0]),pkw=W[pk],k=v=>(v<0?'-':'')+'£'+(Math.abs(v)/1000).toFixed(1).replace(/\.0$/,'')+'k';
   const mon=d=>d.toLocaleDateString('en-GB',{month:'long'});
-  $('cfsay').innerHTML=(SP.length?'<span class="cfsent">💷 Amazon has sent <b>£'+n0(SP.reduce((a,x)=>a+x.amt,0))+'</b> - lands '+esc(piDay(SP[0].t))+'</span> ':'')+(loanWait?'Not counting the <b>'+k(loan.gbp)+' loan</b> (not in yet), ':li>0?'The <b>'+k(loan.gbp)+' loan</b> gets you started, ':'')+'cash stays tight until Christmas (lowest about <b>'+k(low.b)+'</b> in '+mon(low.d)+'), then <b>Valentine\'s money</b> lifts it to about <b>'+k(pkw.b)+'</b> in '+mon(pkw.d)+(ri>0?' - enough to pay the loan back.':'.')}
+  $('cfsay').innerHTML=(SP.length?'<span class="cfsent">💷 Amazon has sent <b>£'+n0(SP.reduce((a,x)=>a+x.amt,0))+'</b> - lands '+esc(piDay(SP[0].t))+'</span> ':'')+(loanWait?'Not counting the <b>'+k(loan.gbp)+' loan</b> (not in yet), ':li>0?'The <b>'+k(loan.gbp)+' loan</b> gets you started, ':'')+'cash stays tight until Christmas (lowest about <b>'+k(low.b)+'</b> in '+mon(low.d)+'), then <b>Valentine\'s money</b> lifts it to about <b>'+k(pkw.b)+'</b> in '+mon(pkw.d)+(ri>0&&!rHeld?' - enough to pay the loan back.':'.')+(rHeld?' <span class="cfwait">⏳ No £5k pay-back in February until the loan is in.</span>':'')}
 let _cfT;window.addEventListener('resize',()=>{clearTimeout(_cfT);_cfT=setTimeout(()=>{try{renderCashFlow()}catch(e){}},250)});
 /* ---------- CFO ---------- */
 function payoutFor(d){const h=DATA.history;if(!h)return 0;const L=h.months.length,ratio=h.payout[L-14]?h.payout[L-2]/h.payout[L-14]:1;const key=(d.getFullYear()-1)+'-'+String(d.getMonth()+1).padStart(2,'0');const i=h.months.indexOf(key);if(i<0)return 0;return h.payout[i]*ratio/new Date(d.getFullYear(),d.getMonth()+1,0).getDate()}
@@ -1995,7 +2039,9 @@ function cashWeeks(){
     c0.weekly.forEach((x,i)=>{const d=new Date(x.w+'T00:00:00');if(addD(d,7)<=t0)return;const cur=d<=t0,act=/^\s*actual/i.test(x.pay||'');
       if(cur&&act)return;
       if(cur&&x.bal!=null&&W.length===1){W[0].b=x.bal-x.in+x.out;bal=x.bal}else bal+=x.in-x.out;
-      W.push({w:i+1,d,b:bal,in:x.in,out:x.out,pay:x.pay})});
+      /* A2 28 Nov (A3 priority): the £5k pay-back only happens if the £5k came in - until then leave it out of that week */
+      let out=x.out,rh=false;if(/pay back|repay/i.test(x.pay||'')){const L=(c0.loans_in||[])[0],K=fkInfo();if(L&&K&&!K.landed&&out>=L.gbp){out-=L.gbp;bal+=L.gbp;rh=L.gbp}}
+      W.push({w:i+1,d,b:bal,in:x.in,out,pay:x.pay,repayHeld:rh})});
     return {W,start,low:Math.min(...W.map(x=>x.b))}}
   return cashWeeksOld();}
 function cashWeeksOld(){
