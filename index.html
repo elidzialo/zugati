@@ -705,6 +705,29 @@ img.nofoto{object-fit:contain!important;background:#f3f5f5}
 @media(max-width:600px){.pstiles{gap:6px}.pstile{padding:8px}.pstile b{font-size:18px}.pstile .psl{font-size:12px}.pstt{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.psbar i,.pstack.flash{animation:none}}
 @media(min-width:621px){.pstack .prow,.ppaid .prow{grid-template-columns:72px minmax(0,1fr) minmax(120px,200px)}.pstack .pamt{min-width:0}}
+/* A1 28 Nov: USA 'costing money' card */
+.usc:empty{display:none}
+.usc{background:#fff;border-radius:16px;overflow:hidden;margin:0 0 16px;box-shadow:0 6px 20px rgba(35,47,62,.14);border:1px solid #d5d9d9;animation:raIn .5s ease}
+.usch{background:linear-gradient(135deg,#232f3e,#37475a);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.usch .fl{font-size:26px;line-height:1}.usch b{font-size:19px;font-weight:900;color:#ff9900;display:block}.usch small{font-size:13px;color:#d5dbdb}
+.usch .lost{margin-left:auto;text-align:right;background:#cc0c39;border-radius:12px;padding:6px 10px;line-height:1.05;flex:none}.usch .lost b{color:#fff;font-size:22px}.usch .lost span{font-size:11px;font-weight:700}
+.uscb{padding:14px 16px 4px}
+.uscr{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:center;margin:0 0 10px}
+.uscr .l{font-size:14px;color:#0f1111;font-weight:700;line-height:1.2}.uscr .l small{display:block;font-weight:600;color:#565959;font-size:12px}
+.usbar{height:30px;background:#f3f4f4;border-radius:8px;overflow:hidden;position:relative}
+.usbar i{display:flex;align-items:center;justify-content:flex-end;padding:0 8px;height:100%;border-radius:8px;color:#fff;font-weight:800;font-size:15px;font-style:normal;min-width:58px;box-sizing:border-box;animation:rosIn 1s ease-out both;transform-origin:left;white-space:nowrap}
+.usbar.in i{background:linear-gradient(90deg,#067d62,#2bb673)}.usbar.out i{background:linear-gradient(90deg,#cc0c39,#ff4d6d);animation-delay:.25s}
+.uswk{font-size:13px;color:#565959;margin:2px 0 10px}
+.usd{display:flex;gap:12px;align-items:center;border-top:1px solid #eaeded;padding:12px 16px;cursor:pointer;transition:background .15s}.usd:hover{background:#f7fafa}
+.usd img{width:56px;height:56px;border-radius:10px;object-fit:contain;background:#f7f7f7;flex:none}
+.usd b{display:block;font-size:16px;color:#0f1111}.usd span{font-size:13px;color:#565959}
+.usd .slow{margin-left:auto;flex:none;text-align:center;background:#fff4e5;color:#c45500;border-radius:12px;padding:6px 10px;line-height:1.05;font-size:11px;font-weight:700}.usd .slow b{color:#c45500;font-size:20px}
+.usa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 16px 16px}
+.usa a{flex:1 1 220px;display:flex;align-items:center;justify-content:center;gap:8px;background:#ff9900;color:#0f1111;border-radius:24px;padding:12px 16px;min-height:48px;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 2px 0 #c77600;box-sizing:border-box;text-align:center}
+.usa a:hover{background:#fa8900}
+.usa .cm{flex:none;background:#e6f2f3;color:#007185;border-radius:20px;padding:8px 12px;font-size:13px;font-weight:800}
+@media(max-width:600px){.uscr{grid-template-columns:104px 1fr}.usa a{flex-basis:100%}.usa .cm{order:-1}.usch b{font-size:17px}.usch .lost b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.usbar i{animation:none}}
 /* A2 21 Nov: USA leak badge */
 .leakb{display:block;margin:8px 0 0;background:#fde8ec;color:#cc0c39;border:1px solid #f5b5c2;border-radius:8px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.35}.leakb b{font-weight:800}
 
@@ -866,6 +889,7 @@ img.nofoto{object-fit:contain!important;background:#f3f5f5}
       <div id="ralert"></div>
       <div class="hello"><h1 id="greet">Hello Eli</h1><div class="note" id="todaydate"></div></div>
       <div class="ros" id="ros"></div>
+      <div class="usc" id="usc"></div>
       <div class="fivek" id="fivek"></div>
       <div class="tstrip" id="tstrip"></div>
       <div id="didpay"></div>
@@ -1105,7 +1129,7 @@ function render(){
   $('upd').innerHTML='<span class="dot'+(age>2?' old':'')+'"></span>Last update '+esc(upd.toLocaleString('en-GB',{timeZone:'Europe/London',weekday:'short',hour:'2-digit',minute:'2-digit'}));
   const h=new Date().getHours();$('greet').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', Eli';
   $('todaydate').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-  renderKpis();renderActs();renderCfo();try{renderPayin()}catch(e){console.error(e)}loadPayx();try{renderToday()}catch(e){console.error(e)}renderBar();setupAsk();renderChips();renderGrid();renderPay();renderWin();renderYear();renderVal();try{renderXmas()}catch(e){console.error(e)}try{renderVTL()}catch(e){console.error(e)}try{renderBF()}catch(e){console.error(e)}try{renderROF()}catch(e){console.error(e)}try{tip3()}catch(e){}
+  renderKpis();renderActs();renderCfo();try{renderPayin()}catch(e){console.error(e)}loadPayx();try{renderToday()}catch(e){console.error(e)}renderBar();setupAsk();renderChips();renderGrid();renderPay();renderWin();renderYear();renderVal();try{renderXmas()}catch(e){console.error(e)}try{renderVTL()}catch(e){console.error(e)}try{renderBF()}catch(e){console.error(e)}try{renderROF()}catch(e){console.error(e)}try{renderUSA()}catch(e){console.error(e)}try{tip3()}catch(e){}
 }
 function per(k){const a=DATA.accounts[ACC];return a&&a.periods.find(p=>p.key===k)||{}}
 function renderKpis(){
@@ -1524,6 +1548,25 @@ function renderROF(){const el=$('ros'),old=$('rof');if(old)old.innerHTML='';if(!
     '<div class="rosd'+(d>7?' amb':'')+'"><b>'+d+'</b><span>'+(d===1?'day left':'days left')+'</span></div>'+
     '<div class="rosx">'+(dr?'<a class="rosb" target="_blank" rel="noopener" href="'+esc(dr.url)+'">✉ Open draft <span style="font-weight:600;opacity:.8">to '+esc(dr.w)+'</span></a>':'<button class="rosb gh" data-ro="'+esc(p.id)+'">See what to order</button>')+'</div></div>'}).join('');
   el.querySelectorAll('.rosr').forEach(x=>x.onclick=e=>{if(e.target.closest('a'))return;openP(x.dataset.id)})}
+
+/* A1 28 Nov: USA account 'costing money' card on Today - read from accounts.USA and the biggest US stock; one action */
+function renderUSA(){const el=$('usc');if(!el)return;const A=(DATA.accounts||{}).USA;if(!A){el.innerHTML='';return}
+  const pk=k=>A.periods.find(x=>x.key===k)||{},m=pk('30d'),w=pk('7d'),fx=A.currency==='USD'?FXU():1;
+  const sales=(m.sales||0)*fx,fees=Math.abs(m.amazon_fees||0)*fx,lost=-(m.net_profit||0)*fx;
+  if(!(lost>0&&fees>sales)){el.innerHTML='';return}
+  const P=DATA.products.filter(p=>p.account==='USA'&&(p.stock||0)>0).sort((a,b)=>b.stock-a.stock),p=P[0];
+  const mx=Math.max(sales,fees,1),cm=new Date(today().getFullYear(),10,30),dl=Math.round((cm-today())/DAY);
+  let slow='';if(p){const d=p.per_day>0?p.stock/p.per_day:Infinity,y=d/365;slow=d===Infinity?'<div class="slow"><b>∞</b>not selling</div>':y>=1?'<div class="slow"><b>'+(Math.floor(y)+(y%1>=.25&&y%1<.75?'½':''))+'</b>years to sell</div>':'<div class="slow"><b>'+Math.round(d/30.4)+'</b>months to sell</div>'}
+  const nm=p?(/duck/i.test(p.name)?'duck':p.name.split(' ').slice(-1)[0].toLowerCase()):'';
+  const url=p?'https://sellercentral.amazon.com/myinventory/inventory?searchField=all&searchTerm='+encodeURIComponent(p.sku||p.asin):'https://sellercentral.amazon.com/myinventory/inventory';
+  const act=dl>=0?'✂️ Cut '+nm+' price for Cyber Monday '+fmtD(cm):'✂️ Cut the '+nm+' price';
+  el.innerHTML='<div class="usch"><span class="fl">🇺🇸</span><div><b>USA is costing you money</b><small>Last 30 days - fees are bigger than sales</small></div><div class="lost"><b>-'+money(lost,'GBP')+'</b><span>lost</span></div></div>'+
+   '<div class="uscb"><div class="uscr"><div class="l">💵 Came in<small>sales</small></div><div class="usbar in"><i style="width:'+Math.max(18,sales/mx*100).toFixed(1)+'%">'+money(sales,'GBP')+'</i></div></div>'+
+   '<div class="uscr"><div class="l">🏦 Amazon took<small>fees + storage</small></div><div class="usbar out"><i style="width:'+Math.max(18,fees/mx*100).toFixed(1)+'%">'+money(fees,'GBP')+'</i></div></div>'+
+   '<div class="uswk">Last 7 days it sold only <b>'+money((w.sales||0)*fx,'GBP')+'</b>.</div></div>'+
+   (p?'<div class="usd" data-id="'+esc(p.id)+'"><img loading="lazy" src="'+img(p.img,160)+'" alt="" onerror="this.style.visibility=\'hidden\'"><div style="min-width:0"><b>'+n0(p.stock)+' '+esc(p.name)+(p.stock===1?'':'s')+'</b><span>sitting in the USA, paying storage</span></div>'+slow+'</div>':'')+
+   '<div class="usa"><a target="_blank" rel="noopener" href="'+esc(url)+'">'+act+'</a>'+(dl>=0?'<span class="cm">⏰ '+(dl===0?'Today!':dl===1?'Tomorrow':'In '+dl+' days')+'</span>':'')+'</div>';
+  const r=el.querySelector('.usd');if(r)r.onclick=()=>openP(r.dataset.id)}
 
 /* A2 20 Nov: Gmail compose is the main route (mailto got nothing in 4 days) */
 function gmailUrl(su,body){return 'https://mail.google.com/mail/?view=cm&fs=1&to=eli@zelr.co.uk&su='+encodeURIComponent(su)+'&body='+encodeURIComponent(body)}
