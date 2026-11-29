@@ -31,6 +31,12 @@ section{scroll-margin-top:110px}
 .sub .in{max-width:1240px;margin:0 auto;padding:6px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3fbf7f;margin-right:6px}
 .dot.old{background:var(--orange)}
+.stale{display:grid;grid-template-columns:40px 1fr;gap:4px 12px;align-items:center;margin:12px 0 4px;padding:12px 16px;border-radius:12px;background:#fff8e7;border:1.5px solid #ffd27a;animation:stin .4s ease}
+.stale.bad{background:#fdecef;border-color:#f3a7b6}
+.stale .sti{font-size:26px;grid-row:span 2;text-align:center}
+.stale .stt b{display:block;font-size:16px;color:#0f1111}.stale .stt span{font-size:13.5px;color:#565959;line-height:1.35}
+.stale .stm{height:6px;border-radius:3px;background:rgba(0,0,0,.07);overflow:hidden}.stale .stm i{display:block;height:100%;background:var(--orange);border-radius:3px}.stale.bad .stm i{background:#cc0c39}
+@keyframes stin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .wrap{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
 h2{font-size:21px;margin:30px 0 4px;font-weight:700}
 .h2sub{color:var(--muted);font-size:14px;margin:0 0 14px}
@@ -906,6 +912,7 @@ img.nofoto{object-fit:contain!important;background:#f3f5f5}
   <div class="wrap">
     <section id="today">
       <div id="ralert"></div>
+      <div id="stale"></div>
       <div class="hello"><h1 id="greet">Hello Eli</h1><div class="note" id="todaydate"></div></div>
       <div class="ros" id="ros"></div>
       <div class="usc" id="usc"></div>
@@ -1146,7 +1153,8 @@ function tip3(){let seen=0;try{seen=+localStorage.getItem('ztip1')||0}catch(e){}
   el.querySelector('.tok').onclick=shut;el.querySelector('.tgo').onclick=()=>{shut();const b=document.querySelector('#acts [data-dis],#app [data-dis]');if(!b)return;b.scrollIntoView({behavior:'smooth',block:'center'});b.classList.remove('tipring');void b.offsetWidth;b.classList.add('tipring')}}
 function render(){
   const upd=new Date(DATA.updated_at),age=(Date.now()-upd)/36e5;
-  $('upd').innerHTML='<span class="dot'+(age>2?' old':'')+'"></span>Last update '+esc(upd.toLocaleString('en-GB',{timeZone:'Europe/London',weekday:'short',hour:'2-digit',minute:'2-digit'}));
+  $('upd').innerHTML='<span class="dot'+(age>2?' old':'')+'"></span>Last update '+esc(upd.toLocaleString('en-GB',age>20?{timeZone:'Europe/London',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}:{timeZone:'Europe/London',weekday:'short',hour:'2-digit',minute:'2-digit'}));
+  renderStale(upd,age);
   const h=new Date().getHours();$('greet').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', Eli';
   $('todaydate').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   renderKpis();renderActs();renderCfo();try{renderPayin()}catch(e){console.error(e)}loadPayx();try{renderToday()}catch(e){console.error(e)}renderBar();setupAsk();renderChips();renderGrid();renderPay();renderWin();renderYear();renderVal();try{renderXmas()}catch(e){console.error(e)}try{renderVTL()}catch(e){console.error(e)}try{renderBF()}catch(e){console.error(e)}try{renderROF()}catch(e){console.error(e)}try{renderUSA()}catch(e){console.error(e)}try{tip3()}catch(e){}
@@ -1968,7 +1976,12 @@ function renderPayin(){const el=$('payin');if(!el)return;const P=window.PAYX||DA
   (Lnd.length>8?'<button class="pimore" onclick="PI_ALL=!PI_ALL;renderPayin()">'+(PI_ALL?'Show less':'Show all '+Lnd.length)+'</button>':'');
  h+='<div style="color:#8fb8a5;font-size:12px;margin-top:10px">From your Amazon "payment on the way" emails and Wise. Updated '+esc(new Date(P.as_of).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'}))+'.</div></div>';
  el.innerHTML=h}
-function renderLeaks(){const el=$('leaks');if(!el)return;const L=((DATA.cfo||{}).leaks||[]).slice().sort((a,b)=>a.date<b.date?1:-1);if(!L.length){el.innerHTML='';return}
+/* A1 29 Nov: portal runs on its own - warn in plain words when the data stops arriving */
+function renderStale(upd,age){const el=$('stale');if(!el)return;if(!(age>6)){el.innerHTML='';return}
+  const days=Math.floor(age/24),bad=age>=48,ago=age<24?Math.round(age)+' hours old':days===1?'1 day old':days+' days old';
+  const when=upd.toLocaleDateString('en-GB',{timeZone:'Europe/London',weekday:'long',day:'numeric',month:'long'});
+  el.innerHTML='<div class="stale'+(bad?' bad':'')+'"><span class="sti">'+(bad?'⏸️':'⏳')+'</span><div class="stt"><b>These numbers are '+ago+'</b><span>Last filled in on '+esc(when)+'. Stock, sales and cash may have changed since - check Seller Central before you order or pay.</span></div><div class="stm" aria-hidden="true"><i style="width:'+Math.min(100,Math.round(age/72*100))+'%"></i></div></div>'}
+function renderLeaks(){const el=$('leaks');if(!el)return;const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);const L=((DATA.cfo||{}).leaks||[]).filter(x=>x&&x.date&&x.date>=wk).sort((a,b)=>a.date<b.date?1:-1);if(!L.length){el.innerHTML='';return} /* A1 29 Nov: only the last 7 days, so the card rolls over by itself */
   const tin=L.reduce((s,x)=>s+(+x.in||0),0),tout=L.reduce((s,x)=>s+(+x.out||0),0),mx=Math.max(...L.map(x=>Math.max(+x.in||0,+x.out||0)),1),net=tin-tout;
   const say=net<0?'More went out than came in this week - '+money(-net,'GBP')+' more out.':net>0?'More came in than went out this week - '+money(net,'GBP')+' ahead.':'What came in this week all went straight back out.';
   el.innerHTML='<div class="leaks"><div class="lkh">💸 Where the money went this week</div><div class="lks">'+say+'</div>'+L.map(x=>{const d=new Date(x.date+'T00:00:00'),i=+x.in||0,o=+x.out||0;
