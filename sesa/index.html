@@ -164,6 +164,20 @@ h2 .cnt{font-size:12px;font-weight:600;background:var(--card);border:1px solid v
 .pay{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow)}
 .pay .ic{width:40px;height:40px;border-radius:13px;background:var(--grnbg);color:var(--grn);display:flex;align-items:center;justify-content:center;flex:0 0 40px}
 .pay .amt{margin-left:auto;font-weight:700;color:var(--grn);font-size:16px;white-space:nowrap}.pay .w{font-size:14px;font-weight:600}.pay .d{font-size:12px;color:var(--muted)}
+/* A2 29 Nov: Money in - who paid bar per property + month timeline with payer faces and round £ */
+.mi{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
+.mib{display:flex;height:16px;border-radius:9px;overflow:hidden;background:var(--line);gap:2px}.mib i{display:block;height:100%;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.mik{display:flex;flex-wrap:wrap;gap:6px 8px;margin:10px 0 4px}.mik button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:6px 11px;font:600 13px Poppins,sans-serif;cursor:pointer;color:#fff}
+.mik button b{font-weight:800}
+.mim{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px;display:flex;justify-content:space-between}.mim b{color:var(--grn);letter-spacing:0}
+.mir{position:relative;display:flex;align-items:center;gap:12px;padding:9px 0 9px 4px;animation:miin .45s both}
+.mir:not(:last-child)::after{content:'';position:absolute;left:25px;top:52px;bottom:-9px;width:2px;background:var(--line)}
+.mir .av{position:relative;z-index:1;width:44px;height:44px;flex:0 0 44px;border-radius:50%;color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--card)}
+.mir .w{min-width:0;flex:1;font-size:15px;font-weight:600;line-height:1.3}.mir .d{font-size:12.5px;font-weight:500;color:var(--muted);margin-top:2px}
+.mir .nb2{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:700;color:var(--amb);background:var(--ambbg);border-radius:99px;padding:2px 8px}
+.mir .a{font-weight:800;font-size:18px;color:var(--grn);white-space:nowrap}
+@keyframes miin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.mir{animation:none}.mib i{transition:none}}
 .donut{display:flex;gap:16px;align-items:center}
 .donut svg{flex:0 0 132px}
 .dl{flex:1;display:grid;gap:7px;font-size:13px;min-width:0}.dl div{display:flex;align-items:center;gap:8px}.dl i{width:10px;height:10px;border-radius:3px;flex:0 0 10px}.dl b{margin-left:auto;font-weight:700}
@@ -979,9 +993,10 @@ function clauseDates(txt){const base=new Date(DATA.updated_at||Date.now()),out=[
   if(/\b(tonight|today)\b/i.test(c))put(new Date(base))}
  return out}
 function comingUp(){const t0=new Date();t0.setHours(0,0,0,0);const lim=new Date(+t0+45*864e5),items=[];
- const add=(src,txt,label,pi,pr,lvl)=>clauseDates(txt).forEach(({d,c})=>{if(d<t0||d>lim)return;
+ /* A2 29 Nov: when a job's own title names a date, it only goes on that date - a 'Tiger call (Mon 30 Nov)' job no longer also shows on 1 Dec because its notes mention 1 Dec */
+ const add=(src,txt,label,pi,pr,lvl)=>(typeof label==='string'&&label!==txt&&clauseDates(label).length?clauseDates(label):clauseDates(txt)).forEach(({d,c})=>{if(d<t0||d>lim)return;
   if(+d===+t0&&(!/\b(tonight|today|\d\s*(am|pm))\b/i.test(c)||/\b(sent|chased|emailed|told|agreed|paid|went|moved|landed)\b/i.test(c)))return;
-  items.push({d,pr:pi,tab:pr?pr.id:null,label:typeof label==='function'?label(c):(label||c),src,lvl})});
+  items.push({d,pr:pi,tab:pr?pr.id:null,label:typeof label==='function'?label(c):(label&&label===txt&&clauseDates(txt).length>1?c:(label||c)),src,lvl})});
  DATA.properties.forEach((p,i)=>{if(p.event)add(0,p.event,p.event,i,p);
   p.tasks.forEach(t=>{if(!DONE[t.id])add(2,t.title+' || '+(t.detail||''),t.title,i,p,t.level)});
   p.units.forEach(u=>{if(u.note)add(4,u.note,c=>u.name+': '+c,i,p)});
@@ -1000,6 +1015,21 @@ function calStrip(days){days=days||comingUp();if(!days.length)return `<div class
   return gap+`<div class="dt ${now?'now':''}" role="listitem"><div class="dh" style="background:${now?'#1D1D1F':pi>=0?GB[pi%4]:'linear-gradient(135deg,#6a4bc4,#4c7de0)'}"><div><div class="dw">${x.d.toLocaleDateString('en-GB',{weekday:'short'})}</div><div class="dn">${x.d.getDate()}<small>${x.d.toLocaleDateString('en-GB',{month:'short'})}</small></div></div><span class="cd">${cd}</span></div>
   <div class="its">${x.xs.map(e=>`<button class="ev2 ${e.lvl==='urgent'?'urg':''}" ${e.tab?`data-tab="${esc(e.tab)}"`:''}><i style="background:${e.pr>=0?GC[e.pr%4]:'var(--violet)'}"></i><span>${esc(calLabel(e.label))}</span></button>`).join('')}</div>${x.more?`<span class="cmore">+${x.more} more</span>`:''}<div class="soon" title="${esc(cd)}" aria-hidden="true"><i style="width:${Math.max(6,100-Math.min(n,14)*7)}%"></i></div></div>`}).join('')}</div>`}
 /* O 18 Nov 17:13: drop the leading date from strip labels - the tile header already says it */
+/* A2 29 Nov: Money in - coloured 'who paid' bar per property, then a month-by-month timeline with the payer's initials, round pounds and a 'not in the books yet' pill */
+function moneyIn(P){const props=DATA.properties||[],pIx=n=>{const k=String(n||'').toLowerCase();return props.findIndex(p=>k&&(k.includes(short(p.name).toLowerCase())||String(p.name).toLowerCase().includes(k)))};
+ const tot={},sum=P.reduce((a,x)=>a+(+x.amount||0),0);P.forEach(x=>{const k=x.property||'Other';tot[k]=(tot[k]||0)+(+x.amount||0)});
+ const keys=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]),col=k=>{const i=pIx(k);return i>=0?GC[i%4]:'#8a8a8f'};
+ const clean=t=>String(t||'').replace(/\s*\(not yet in books\)/i,'').replace(/\s*-\s*statement\s*#?\w+/i,'').replace(/\s*\(statement[^)]*\)/i,'').trim()||'Rent';
+ const ini=t=>{const w=clean(t).replace(/rent\s*payout/i,'Payout').split(/\s+-\s+|\s+/).filter(x=>/^[A-Za-z]/.test(x));return ((w[0]||'R')[0]+((w[1]&&!/^(rent|flat|room|payout)$/i.test(w[1]))?w[1][0]:'')).toUpperCase()};
+ let h=`<h2>Money in <span class="cnt">${P.length}</span></h2><div class="mi"><div class="mib" role="img" aria-label="Rent by property">${keys.map(k=>`<i style="background:${col(k)}" data-w="${(tot[k]/sum*100).toFixed(1)}" title="${esc(k)}: ${gbp(tot[k])}"></i>`).join('')}</div>`;
+ h+=`<div class="mik">${keys.map(k=>{const i=pIx(k);return `<button style="background:${col(k)}" ${i>=0?`data-tab="${esc(props[i].id)}"`:''}>${esc(i>=0?short(props[i].name):k)} <b>${gbp(tot[k])}</b></button>`}).join('')}</div>`;
+ const byM={},order=[];P.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(x=>{const d=new Date(x.date),k=isNaN(d)?'?':d.getFullYear()+'-'+d.getMonth();if(!byM[k]){byM[k]={d,xs:[]};order.push(k)}byM[k].xs.push(x)});
+ let n=0;order.forEach(k=>{const g=byM[k],mt=g.xs.reduce((a,x)=>a+(+x.amount||0),0);
+  h+=`<div class="mim"><span>${isNaN(g.d)?'Other':g.d.toLocaleDateString('en-GB',{month:'long',year:g.d.getFullYear()!==new Date().getFullYear()?'numeric':undefined})}</span><b>+${gbp(mt)}</b></div><div>`;
+  g.xs.forEach(x=>{const nb=/not yet in books/i.test(x.from||''),d=new Date(x.date);
+   h+=`<div class="mir" style="animation-delay:${(n++)*60}ms"><span class="av" style="background:${col(x.property)}">${esc(ini(x.from))}</span><div class="w">${esc(clean(x.from))}<div class="d">${esc(x.property||'')}${isNaN(d)?'':' · '+esc(d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))}</div>${nb?'<span class="nb2">New - not in the books yet</span>':''}</div><div class="a">+${gbp(Math.round(+x.amount||0))}</div></div>`});
+  h+='</div>'});
+ return h+'</div>'}
 function calLabel(s){s=String(s).replace(/^((tonight|today)\b[\s:,]*)?(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s+\d{1,2}(st|nd|rd|th)?\s+[a-z]{3,9}\b[\s,:-]*/i,(m,a)=>a?a.replace(/[\s:,]+$/,' '):'').trim();if(/^[A-Z]{4,}\b/.test(s))s=s.replace(/^([A-Z])([A-Z]+)/,(m,a,b)=>a+b.toLowerCase());return s.charAt(0).toUpperCase()+s.slice(1)}
 /* D 18 Nov 18:47: What's new since your last visit. Snapshots per device in localStorage 'sesaSeen' {cur,prev} */
 let SEEN=null,DIFF=null;
@@ -1232,7 +1262,7 @@ function money(m){let h='';const max=Math.max(...m.months.map(x=>Math.max(x.rent
  if(DATA.properties.length&&!clocked){const rs=DATA.properties.map(p=>[p,rentOf(p)]),mx=Math.max(...rs.map(x=>x[1].sum),1);
  h+=`<h2>Rent by property</h2><div class="rp">${rs.map(([p,x],i)=>`<button class="rpc ${GR[i%4]} ${x.sum?'':'zero'}" data-tab="${esc(p.id)}"><div class="n">${esc(short(p.name))}</div><div class="v">${gbp(x.sum)}</div><div class="tr"><i data-w="${Math.max(x.sum?6:0,Math.round(x.sum/mx*100))}" style="width:0"></i></div><div class="m">${x.sum?`${x.n} payment${x.n>1?'s':''} since Sep - last on ${esc(dShort(x.last))}`:'No rent in yet - worth chasing'}</div></button>`).join('')}</div>`}
  if(m.expected.length){const ch=m.expected.filter(e=>{const p=clockProp(e);return !buying(p)&&(!p||!rentOf(p).last)}).length;h+=`<h2>Rent clock${ch?` <span class="cnt">${ch} to chase</span>`:''}</h2><div class="wait">${m.expected.map(rentClock).join('')}</div>`}
- if(m.payments.length)h+=`<h2>Money in</h2><div class="pays">${m.payments.map(p=>`<div class="pay"><div class="ic">${ic('in',18)}</div><div><div class="w">${esc(p.from)}</div><div class="d">${esc(p.property)} - ${esc(new Date(p.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</div></div><div class="amt">+${gbp(p.amount,2)}</div></div>`).join('')}</div>`;
+ if(m.payments.length)h+=moneyIn(m.payments);
  if(m.costs_top.length){const cols=['#F07C8C','#4c7de0','#6a4bc4','#e3a32e','#2f9a63','#8a8a8a'],tot=m.costs_top.reduce((a,c)=>a+(+c[1]||0),0)||1,R=52,C=2*Math.PI*R;let off=0;
   const arcs=m.costs_top.map((c,i)=>{const len=(+c[1]||0)/tot*C,s=`<circle cx="66" cy="66" r="${R}" fill="none" stroke="${cols[i%6]}" stroke-width="20" stroke-dasharray="${Math.max(len-2,0)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 66 66)"/>`;off+=len;return s}).join('');
   h+=`<h2>Where the money went</h2><div class="card donut"><svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="Top costs">${arcs}<text x="66" y="62" text-anchor="middle" font-size="12" fill="var(--muted)">Top ${m.costs_top.length}</text><text x="66" y="81" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">${gbp(tot)}</text></svg>
