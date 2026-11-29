@@ -200,7 +200,18 @@ h2{font-size:21px;margin:30px 0 4px;font-weight:700}
 @media(prefers-reduced-motion:reduce){.bdc,.bdbars i,.bdi{animation:none}}
 .cfwait{display:inline-block;background:#eef0f1;color:#565f61;border-radius:12px;padding:2px 10px;margin:4px 0 0;font-size:13.5px;font-weight:600}
 .cfsent{display:inline-block;background:#e3f4ee;color:#067d62;border-radius:12px;padding:2px 10px;margin:0 4px 4px 0;font-size:14px}.cfpin{animation:cfpop .5s .6s both cubic-bezier(.3,1.6,.6,1);transform-box:fill-box;transform-origin:center bottom}@keyframes cfpop{from{opacity:0;transform:translateY(8px) scale(.6)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.cfpin{animation:none}}
-.cflg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:6px}.cflg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cflg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:6px}
+/* A2 29 Nov: key dates under the cash chart - next 3 money in, 3 biggest money out, lowest week */
+.cfkd{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cfkl{grid-column:1/-1;display:flex;align-items:center;gap:10px;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.35;background:#fff4f5;border:1px solid #f6c9d1;color:#7a1023}
+.cfkl.ok{background:#eefaf5;border-color:#bfe8d7;color:#0b5e47}.cfkl .ic{font-size:24px}.cfkl b{font-size:17px}
+.cfkc{background:#f7fafa;border-radius:14px;padding:10px 12px}.cfkc h5{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#555}
+.cfkr{display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px solid #e6eded;animation:cfkin .45s both}.cfkr:first-of-type{border-top:0}
+.cfkr .n{flex:0 0 24px;height:24px;border-radius:50%;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.cfkr .n.i{background:#067d62}.cfkr .n.o{background:#cc0c39}.cfkr .t{min-width:0;flex:1;font-size:13px;color:#555;line-height:1.3}.cfkr .t b{display:block;color:#111;font-size:14px}
+.cfkr .v{font-weight:900;font-size:16px;white-space:nowrap}.cfkr .v.i{color:#067d62}.cfkr .v.o{color:#cc0c39}
+@keyframes cfkin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:640px){.cfkd{grid-template-columns:1fr}}.cflg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .cfbar{transform-box:fill-box;animation:cfg .6s ease both}.cfbar.up{transform-origin:bottom}.cfbar.dn{transform-origin:top}
 @keyframes cfg{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .cfline{stroke-dasharray:2400;stroke-dashoffset:2400;animation:cfl 1.4s .3s ease forwards}@keyframes cfl{to{stroke-dashoffset:0}}
@@ -1217,7 +1228,11 @@ function draftBadge(x){const a=draftAge(x);if(!a)return '';const n=a.days;return
 /* A1 24 Nov: big red alert at the very top when tasks[0] is the urgent payouts-on-hold task (t27). Hides once Done. */
 function renderAlert(){const el=$('ralert');if(!el)return;const x=(DATA.tasks||[])[0];let DIS={};try{DIS=JSON.parse(localStorage.getItem('zdis')||'{}')}catch(e){}
   /* A1 27 Nov: once payouts restart, t27 turns into a green good-news pill (amount + landing day from the title) with a small grey 'check the card' line */
-  const g=(DATA.tasks||[]).find(t=>t.id==='t27'&&/restart|back|on its way|resum/i.test(t.title||'')&&!isHid(DIS['t:'+t.id]));
+  /* A2 29 Nov: the green pill rolls off by itself once its landing day is 2+ days past (or the task is a week old) - no stale '£X lands 2 Dec' in mid-December */
+  const gOld=t=>{const M={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11},m=(t.title||'').match(/lands?\s*~?\s*(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i),td=today();
+    if(m){let d=new Date(td.getFullYear(),M[m[2].toLowerCase()],+m[1]);if(d-td>180*DAY)d.setFullYear(d.getFullYear()-1);if(td-d>=2*DAY)return true}
+    return !!(t.due&&td-new Date(t.due+'T00:00:00')>7*DAY)};
+  const g=(DATA.tasks||[]).find(t=>t.id==='t27'&&/restart|back|on its way|resum/i.test(t.title||'')&&!isHid(DIS['t:'+t.id])&&!gOld(t));
   if(g){const am=(g.title.match(/£\s?[\d,]+(?:\.\d+)?/)||[''])[0].replace(/\.\d+$/,''),dy=(g.title.match(/lands?\s*~?\s*([^)]+)/i)||[])[1]||'';
     el.innerHTML='<div class="gpill" role="status"><span class="gpi">✅</span><div class="gpt"><b>Payouts back'+(am?' - '+esc(am):'')+(dy?' lands ~'+esc(dy.replace(/^~/,'').trim()):'')+'</b><span class="gps">Amazon is paying you again</span></div></div>'+
      '<div class="gchk">💳 Check the Amazon card has room, so payouts don\'t stop again.'+(g.link?' <a target="_blank" rel="noopener" href="'+esc(g.link)+'">'+esc(g.link_label||'Open')+' ↗</a>':'')+' <button data-dis="t:'+esc(g.id)+'" data-st="done" data-t="'+esc(g.title)+'">✓ Done</button></div>';
@@ -2044,11 +2059,22 @@ function renderCashFlow(){const el=$('cashline');if(!el)return;const c=DATA.cfo,
   if(rHeld){const cx=X(ri),y0=Y(-W[ri].out),y1=Y(-W[ri].out-rHeld),tw=sm?118:132,lx=Math.min(Math.max(cx,pl+tw/2),Wd-pr-tw/2);
     g+='<rect x="'+(cx-bw/2)+'" y="'+y0+'" width="'+bw+'" height="'+(y1-y0)+'" rx="3" fill="none" stroke="#9aa3a6" stroke-width="1.5" stroke-dasharray="4 3"><title>£'+n0(rHeld)+' pay-back - only if the loan comes in. Not counted.</title></rect>';
     g+='<g><rect x="'+(lx-tw/2)+'" y="'+(y1+6)+'" width="'+tw+'" height="20" rx="10" fill="#8d9699"/><text x="'+lx+'" y="'+(y1+20)+'" text-anchor="middle" font-size="'+(sm?10.5:11.5)+'" font-weight="800" fill="#fff">⏳ £5k not in yet</text></g>'}
+  /* A2 29 Nov (A3 priority): number the next 3 money-in weeks (green) and the 3 biggest money-out weeks in the next 8 (red) right on the bars, listed under the chart */
+  const shortPay=t=>{t=String(t||'').replace(/\s*\([^)]*\)/g,'').split(/\s+-\s+|\.\s/)[0].replace(/^\s*actual:\s*/i,'').trim();return t?(t.length>48?t.slice(0,46).replace(/\s+\S*$/,'')+'…':t):'Running costs'};
+  const KIN=[],KOUT=[];W.forEach((x,i)=>{if(!i||!(x.in>0)||KIN.length>=3)return;const sp=SP.filter(z=>z.i===i),st=sp.reduce((a,z)=>a+(z.cur==='EUR'?z.amt*.87:z.amt),0);
+    KIN.push({i,v:x.in,when:'Week of '+fmtD(x.d),what:i===li?'Includes the loan':sp.length?'£'+n0(st)+' already sent - lands '+piDay(sp[0].t)+(x.in-st>200?', rest is our best guess':''):'Amazon payouts - our best guess'})});
+  W.map((x,i)=>({x,i})).filter(o=>o.i&&o.i<=8&&o.x.out>0).sort((a,b)=>b.x.out-a.x.out).slice(0,3).sort((a,b)=>a.i-b.i).forEach(o=>KOUT.push({i:o.i,v:o.x.out,when:'Week of '+fmtD(o.x.d),what:shortPay(o.x.pay)}));
+  const badge=(cx,cy,n,col)=>'<g class="cfbd"><circle cx="'+cx+'" cy="'+cy+'" r="'+(sm?8.5:9)+'" fill="#fff" stroke="'+col+'" stroke-width="2"/><text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" font-size="11" font-weight="900" fill="'+col+'">'+n+'</text></g>';
+  const usedIn={};KIN.forEach((k,j)=>{if(usedIn[k.i])return;usedIn[k.i]=1;const hIn=Y(0)-Y(W[k.i].in);g+=badge(X(k.i),hIn>24?Y(W[k.i].in)+12:Y(W[k.i].in)-12,j+1,'#067d62')});
+  KOUT.forEach((k,j)=>{const hO=Y(-k.v)-Y(0);g+=badge(X(k.i),hO>24?Y(-k.v)-12:Y(-k.v)+12,j+1,'#cc0c39')});
   const pk=W.reduce((b,x,i)=>x.b>W[b].b?i:b,0);g+='<text x="'+Math.min(X(pk),Wd-pr-30)+'" y="'+(Y(W[pk].b)-12<pt+4?Y(W[pk].b)+22:Y(W[pk].b)-12)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#007185" paint-order="stroke" stroke="#fff" stroke-width="3">£'+(W[pk].b/1000).toFixed(1)+'k</text>';
   el.innerHTML='<svg viewBox="0 0 '+Wd+' '+H+'" width="100%" role="img" aria-label="Cash flow chart">'+g+'</svg><div class="cflg"><span><i style="background:#5cc4a4"></i>Money in</span><span><i style="background:#f08a9c"></i>Money out</span>'+(SP.length?'<span><i style="background:#067d62"></i>Already sent by Amazon</span>':'')+(heldG>0?'<span><i style="background:repeating-linear-gradient(45deg,#8d9699 0 2px,#c9cfd1 2px 5px)"></i>Held by Amazon (~£'+n0(heldG)+')</span>':'')+'<span><i style="background:#007185;height:4px;vertical-align:3px"></i>Cash in the bank</span><span><i style="background:none;border-top:2px dashed #c45500;height:0;border-radius:0;vertical-align:3px"></i>Keep above this</span></div>';
   // one sentence
   const rest=W.slice(1),low=rest.reduce((b,x)=>x.b<b.b?x:b,rest[0]),pkw=W[pk],k=v=>(v<0?'-':'')+'£'+(Math.abs(v)/1000).toFixed(1).replace(/\.0$/,'')+'k';
   const mon=d=>d.toLocaleDateString('en-GB',{month:'long'});
+  {const lw=low,kk=v=>(v<0?'-':'')+'£'+n0(Math.abs(Math.round(v/100)*100)),row=(k,j,c)=>'<div class="cfkr" style="animation-delay:'+(j*70)+'ms"><span class="n '+c+'">'+(j+1)+'</span><span class="t"><b>'+esc(k.when)+'</b>'+esc(k.what)+'</span><span class="v '+c+'">'+(c==='i'?'+':'-')+'£'+n0(k.v)+'</span></div>';
+    el.insertAdjacentHTML('beforeend','<div class="cfkd"><div class="cfkl'+(lw.b>=0?' ok':'')+'"><span class="ic">'+(lw.b>=0?'✅':'📉')+'</span><span>Lowest point <b>'+kk(lw.b)+'</b> in the week of <b>'+fmtD(lw.d)+'</b>'+(lw.b<0?' - that is the week to watch.':' - you stay above zero.')+'</span></div>'+
+      (KIN.length?'<div class="cfkc"><h5>💷 Next money in</h5>'+KIN.map((k,j)=>row(k,j,'i')).join('')+'</div>':'')+(KOUT.length?'<div class="cfkc"><h5>📤 Biggest money out - next 8 weeks</h5>'+KOUT.map((k,j)=>row(k,j,'o')).join('')+'</div>':'')+'</div>')}
   $('cfsay').innerHTML=(SP.length?'<span class="cfsent">💷 Amazon has sent <b>£'+n0(SP.reduce((a,x)=>a+x.amt,0))+'</b> - lands '+esc(piDay(SP[0].t))+'</span> ':'')+(loanWait?'Not counting the <b>'+k(loan.gbp)+' loan</b> (not in yet), ':li>0?'The <b>'+k(loan.gbp)+' loan</b> gets you started, ':'')+'cash stays tight until Christmas (lowest about <b>'+k(low.b)+'</b> in '+mon(low.d)+'), then <b>Valentine\'s money</b> lifts it to about <b>'+k(pkw.b)+'</b> in '+mon(pkw.d)+(ri>0&&!rHeld?' - enough to pay the loan back.':'.')+(rHeld?' <span class="cfwait">⏳ No £5k pay-back in February until the loan is in.</span>':'')}
 let _cfT;window.addEventListener('resize',()=>{clearTimeout(_cfT);_cfT=setTimeout(()=>{try{renderCashFlow()}catch(e){}},250)});
 /* ---------- CFO ---------- */
@@ -2289,7 +2315,7 @@ function dipSim(W,picks){const R=W.map(x=>Object.assign({},x)),n=R.length;const 
     if(o.fx.type==='save'){let j=L;for(let i=L;i>=1;i--)if(R[i].pay&&/jay/i.test(R[i].pay)){j=i;break}R[j].out=Math.max(0,R[j].out-o.fx.v)}
     else if(o.fx.type==='jan'){const re=new RegExp(o.fx.who,'i');let j=-1;for(let i=1;i<n;i++)if(R[i].pay&&re.test(R[i].pay)&&/balance/i.test(R[i].pay)&&R[i].d.getMonth()===11&&R[i].out>=o.fx.v*0.8)j=i;
       const t=R.findIndex((x,i)=>i&&x.d.getMonth()===0&&x.d.getDate()<=7);if(j>0&&t>j){R[j].out-=o.fx.v;R[t].out+=o.fx.v;R[j].pay=R[j].pay.replace(/[^,]*balance[^,]*/i,'').replace(/^[\s,+-]+|[\s,+-]+$/g,'');R[t].pay=(R[t].pay?R[t].pay+' + ':'')+o.fx.who+' balance (moved to January)';o.tw=R[t].d}}
-    else if(o.fx.type==='sell'){let j=R.findIndex((x,i)=>i&&x.d>=new Date('2026-12-04T00:00:00'));if(j<1||j>L)j=Math.max(1,L-1);R[j].in+=o.fx.v}
+    else if(o.fx.type==='sell'){let j=R.findIndex((x,i)=>i&&x.d>=(()=>{const c=DATA.clearout&&DATA.clearout.date?addD(new Date(DATA.clearout.date+'T00:00:00'),5):today();return c>today()?c:today()})());if(j<1||j>L)j=Math.max(1,L-1);R[j].in+=o.fx.v}
     else if(o.fx.type==='delay'){const amt=Math.max(0,R[L].out-base),t=Math.min(n-1,L+4);R[L].out-=amt;R[t].out+=amt}
     else if(o.fx.type==='topup'){bal();const mn=Math.min(...R.slice(1).map(x=>x.b));if(mn>=0)return;const amt=Math.ceil((-mn+500)/500)*500;const f=R.findIndex((x,i)=>i&&x.b<0);const j=Math.max(1,f-1);R[j].in+=amt;let r=R.findIndex((x,i)=>i>L&&x.pay&&/pay back|repay/i.test(x.pay));if(r<0)r=n-1;R[r].out+=amt;o.amt=amt}
     bal()});
