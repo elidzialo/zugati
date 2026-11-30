@@ -551,6 +551,37 @@ img.nofoto{object-fit:contain!important;background:#f3f5f5}
 }
 
 /* A1: must do today + other company cash */
+/* A1 30 Nov: 'This week' strip + pay-in-3-days banner */
+.twk:empty{display:none}
+.twk{background:#fff;border-radius:14px;margin:12px 0;box-shadow:0 2px 10px rgba(15,17,17,.08);overflow:hidden;animation:tsin .4s ease}
+.twk .twh{background:var(--nav);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;flex-wrap:wrap}
+.twk .twh b{font-size:16px}.twk .twh b:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-right:8px;vertical-align:middle}
+.twk .twh span{font-size:13px;color:#c9d1d9}
+.twk .twg{display:grid;grid-template-columns:1.35fr 1fr}
+.twk .twm{padding:14px 16px}.twk .twor{padding:14px 16px;border-left:1px solid var(--line);background:#fbfbfb}
+.twk .twr{display:grid;grid-template-columns:92px 1fr auto;align-items:center;gap:10px;margin:6px 0}
+.twk .twl{font-size:13px;font-weight:700;color:var(--muted)}.twk .twl i{font-style:normal;margin-right:4px}
+.twk .twb{height:18px;background:var(--greybg);border-radius:9px;overflow:hidden}
+.twk .twb i{display:block;height:100%;border-radius:9px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.twk .twb.in i{background:linear-gradient(90deg,#3fb28f,var(--green))}.twk .twb.out i{background:linear-gradient(90deg,#f0607f,var(--red))}
+.twk .twv{font-weight:800;font-size:18px;min-width:70px;text-align:right}.twk .twv.in{color:var(--green)}.twk .twv.out{color:var(--red)}
+.twk .twd{font-size:12.5px;color:var(--muted);margin:-2px 0 4px 102px}
+.twk .twy{margin-top:10px;padding:9px 12px;border-radius:10px;font-weight:700;font-size:14.5px}
+.twk .twy.ok{background:var(--greenbg);color:var(--green)}.twk .twy.bad{background:var(--amberbg);color:var(--amber)}
+.twk .tworh{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.twk .twp{display:flex;gap:10px;flex-wrap:wrap}
+.twk .twi{position:relative;width:62px;text-align:center;cursor:pointer;border:0;background:none;padding:0;font:inherit}
+.twk .twi img{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:12px;border:2px solid var(--red);padding:3px;transition:transform .2s}
+.twk .twi:hover img{transform:scale(1.06)}
+.twk .twi em{position:absolute;top:-6px;right:-2px;background:var(--red);color:#fff;font-style:normal;font-weight:800;font-size:11px;border-radius:10px;padding:1px 6px}
+.twk .twi span{display:block;font-size:11px;color:var(--ink);line-height:1.2;margin-top:3px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.twk .twn{font-size:28px;font-weight:800;color:var(--red);line-height:1}.twk .twn small{font-size:14px;color:var(--muted);font-weight:600;margin-left:6px}
+.twk .twz{font-size:15px;font-weight:700;color:var(--green);padding:8px 0}
+.twk .twgo{display:inline-block;margin-top:10px;font-size:13px;font-weight:700}
+@media (max-width:700px){.twk .twg{grid-template-columns:1fr}.twk .twor{border-left:0;border-top:1px solid var(--line)}.twk .twr{grid-template-columns:1fr auto;gap:4px 8px}.twk .twr .twb{grid-column:1/-1;order:3}.twk .twd{margin-left:0}.twk .twv{font-size:16px;min-width:60px}}
+#due3 .tmust{margin-top:4px}
+.tmust .tday{background:#ffd6de;color:#8a0825;font-weight:800;border-radius:20px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.tmust .tday.now{background:#fff;color:#cc0c39}
 .tmust{background:linear-gradient(135deg,#cc0c39,#a10a2d);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(204,12,57,.35);animation:tsin .4s ease}
 .tmust .tmh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#ffd6de}
 .tmust .tmh .bell{font-size:20px;animation:wob 1.2s ease 2}
@@ -922,9 +953,11 @@ img.nofoto{object-fit:contain!important;background:#f3f5f5}
 
   <div class="wrap">
     <section id="today">
+      <div id="due3"></div>
       <div id="ralert"></div>
       <div id="stale"></div>
       <div class="hello"><h1 id="greet">Hello Eli</h1><div class="note" id="todaydate"></div></div>
+      <div class="twk" id="twk"></div>
       <div class="ros" id="ros"></div>
       <div class="usc" id="usc"></div>
       <div class="fivek" id="fivek"></div>
@@ -1879,6 +1912,27 @@ function renderDidPay(){const el=$('didpay');if(!el)return;let D={},A={};try{D=J
     window.open(gmailUrl('Zugati portal feedback - did you pay','Payment: '+x.id+' - '+x.to+'\nWhat: '+x.what+'\nAmount: '+amt+'\nDid I pay it? '+(v==='yes'?'YES, paid':v==='no'?'NO, not paid yet':v)+'\n\n(Sent from the Zugati portal - the Team Leader agent reads these every morning.)'),'_blank','noopener');
     if(v==='yes')try{if(typeof confetti==='function')confetti()}catch(e){}renderDidPay();try{renderPay()}catch(e){}});
   el.querySelectorAll('[data-dpundo]').forEach(b=>b.onclick=()=>{delete A[b.dataset.dpundo];try{localStorage.setItem('zdidpay',JSON.stringify(A))}catch(e){}renderDidPay();try{renderPay()}catch(e){}})}
+/* A1 30 Nov (A3 priority): one 'This week' strip under the greeting - money in vs money out as two bars, and what to order as product pictures */
+function renderWeek(DIS,due){const el=$('twk');if(!el)return;const c=DATA.cfo;if(!c||ACC!=='UK'){el.innerHTML='';return}
+  const t0=today(),mon=addD(t0,-((t0.getDay()+6)%7)),sun=addD(mon,6);let W=[];try{W=cashWeeks().W}catch(e){}
+  const cur=W.find(r=>r.w&&r.d<=t0&&addD(r.d,7)>t0);const inn=cur?Math.max(0,cur.in||0):0,out=cur?Math.max(0,cur.out||0):0,mx=Math.max(inn,out,1);
+  let sp=[];try{sp=sentPays().filter(o=>o.t>=mon&&o.t<=addD(sun,1))}catch(e){}
+  const inTxt=sp.length?sp.map(o=>money(o.amt,o.cur||'GBP')+' lands '+o.t.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})).join(' + ')+' (already sent)':'Amazon payouts (best guess)';
+  const big=(due||[]).filter(x=>daysTo(x.due)>=-7).slice().sort((a,b)=>payGbp(b)-payGbp(a)).filter(x=>payGbp(x)>0).slice(0,2);
+  const outTxt=big.length?'Biggest: '+big.map(x=>esc(String(x.to||'').split(/[\s(]/)[0].replace(/[^\w.&-]/g,''))+' '+money(payGbp(x),'GBP')).join(', '):'Bills and stock in the plan';
+  const net=inn-out;
+  const L=list().filter(x=>x.f.st==='now'&&x.f.qty>0).sort((a,b)=>(a.f.run??1e9)-(b.f.run??1e9)),soon=list().filter(x=>x.f.st==='soon'&&x.f.qty>0).length;
+  const short=n=>String(n||'').replace(/\(.*?\)/g,'').split(/\s+/).slice(0,4).join(' ');
+  el.innerHTML='<div class="twh"><b>This week</b><span>'+mon.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' - '+sun.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</span></div><div class="twg">'+
+   '<div class="twm">'+(cur?'<div class="twr"><span class="twl"><i>⬇️</i>Coming in</span><div class="twb in"><i data-w="'+(inn/mx*100).toFixed(1)+'"></i></div><span class="twv in">'+money(inn,'GBP')+'</span></div><div class="twd">'+inTxt+'</div>'+
+   '<div class="twr"><span class="twl"><i>⬆️</i>Going out</span><div class="twb out"><i data-w="'+(out/mx*100).toFixed(1)+'"></i></div><span class="twv out">'+money(out,'GBP')+'</span></div><div class="twd">'+outTxt+'</div>'+
+   '<div class="twy '+(net>=0?'ok':'bad')+'">'+(net>=0?'👍 More coming in than going out - about '+money(net,'GBP')+' ahead':'⚠️ About '+money(-net,'GBP')+' more going out than coming in')+'</div>'
+   :'<div class="twz" style="color:var(--muted)">No money plan for this week yet.</div>')+'<a class="twgo" href="#cfo">See the money weeks →</a></div>'+
+   '<div class="twor"><div class="twoh">📦 What to order</div>'+(L.length?'<div class="twn">'+L.length+'<small>'+(L.length===1?'product':'products')+' to order now</small></div><div class="twp" style="margin-top:10px">'+L.slice(0,4).map(({p,f})=>'<button class="twi" data-id="'+esc(p.id)+'" title="'+esc(p.name)+'"><img loading="lazy" src="'+img(p.img,160)+'" alt=""><em>'+(f.run!=null?Math.max(0,f.run)+'d':'!')+'</em><span>'+esc(short(p.name))+'</span></button>').join('')+'</div>'
+   :'<div class="twz">🎉 Nothing to order this week</div>')+(soon?'<div class="twd" style="margin:8px 0 0">+ '+soon+' more to order soon</div>':'')+'<a class="twgo" href="#products" data-f="now">See them →</a></div></div>';
+  el.querySelectorAll('.twi').forEach(b=>b.onclick=()=>openP(b.dataset.id));
+  el.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{FILTER=x.dataset.f;renderChips();renderGrid()});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('.twb i').forEach(i=>i.style.width=Math.max(2,+i.dataset.w)+'%')))}
 function renderToday(){try{renderDidPay()}catch(e){console.error(e)}try{renderFiveK()}catch(e){console.error(e)}const el=$('tstrip');if(!el)return;const c=DATA.cfo;if(!c){el.classList.add('hidden');return}
   let DIS={};try{DIS=JSON.parse(localStorage.getItem('zdis')||'{}')}catch(e){}
   const t0=today(),wk=addD(t0,7),{start}=cashWeeks(),safe=safeSpend();
@@ -1886,7 +1940,14 @@ function renderToday(){try{renderDidPay()}catch(e){console.error(e)}try{renderFi
   const dueSum=due.reduce((s,x)=>s+payGbp(x),0);
   let FK=null;try{FK=fkInfo()}catch(e){}const fkIds=new Set(FK?(FK.Q||[]).map(q=>q.u.id):[]),gated=x=>!!(FK&&!FK.landed&&fkIds.has(x.id)),go5=x=>!!(FK&&FK.landed&&fkIds.has(x.id));
   const nGate=due.filter(gated).length;
-  const must=mustDo(DIS),mustIds=must.map(x=>x.id);
+  /* A1 30 Nov (A3 priority): hard-deadline payments (Avask, E.On style) due today or in the next 3 days go in a red banner at the very top of the page.
+     Late items and ones waiting for the £5,000 stay in their usual place. */
+  const d3=(DATA.payments||[]).filter(x=>['unpaid','overdue'].includes(x.status)&&x.due&&!DIS['p:'+x.id]&&!gated(x)&&daysTo(x.due)>=0&&daysTo(x.due)<=3).sort((a,b)=>a.due<b.due?-1:1);
+  const d3el=$('due3');if(d3el){d3el.innerHTML=mustHtml(d3,d3.every(x=>daysTo(x.due)===0)?'Must do today':'Pay in the next 3 days');wireDis(d3el);
+    d3el.querySelectorAll('.tmust [data-dis]').forEach(b=>{const card=b.closest('.tmi'),h=b.onclick;b.onclick=e=>{e.stopPropagation();card.classList.add('gone');setTimeout(()=>h.call(b,e),350)}})}
+  const d3ids=new Set(d3.map(x=>x.id));
+  const must=mustDo(DIS).filter(x=>!d3ids.has(x.id)),mustIds=must.map(x=>x.id).concat([...d3ids]);
+  try{renderWeek(DIS,due)}catch(e){console.error(e)}
   const inc=(DATA.payments||[]).filter(x=>/^in/.test(x.id)&&x.status!=='paid'&&!DIS['p:'+x.id]&&new Date(x.due+'T00:00:00')<=wk);
   const whenTxt=x=>{const d=daysTo(x.due);return d<0?'Late by '+(-d)+' day'+(d<-1?'s':''):d===0?'Due today':d===1?'Due tomorrow':'Due '+new Date(x.due+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long'})};
   const draft=x=>x.draft||('https://mail.google.com/mail/?authuser=eli@zelr.co.uk#search/'+encodeURIComponent('in:draft '+String(x.to||'').split(/[\s(-]/)[0]));
@@ -1905,7 +1966,7 @@ function renderToday(){try{renderDidPay()}catch(e){console.error(e)}try{renderFi
   el.innerHTML=h;
   const m=el.querySelector('.tupd .tmore');if(m)m.onclick=()=>{const b=el.querySelector('.tupd'),cl=b.classList.toggle('cl');m.textContent=cl?'Show all ▾':'Show less ▴'};
   wireDis(el);el.querySelectorAll('.tmust [data-dis]').forEach(b=>{const card=b.closest('.tmi'),h=b.onclick;b.onclick=e=>{e.stopPropagation();card.classList.add('gone');setTimeout(()=>h.call(b,e),350)}});
-  clearInterval(window._mustT);if(must.length)window._mustT=setInterval(()=>{el.querySelectorAll('.tmust .clk[data-dl]').forEach(c=>{const r=clockTxt(+c.dataset.dl);c.textContent=r.t;c.classList.toggle('past',r.past)})},30000);
+  clearInterval(window._mustT);if(must.length||d3.length)window._mustT=setInterval(()=>{document.querySelectorAll('.tmust .clk[data-dl]').forEach(c=>{const r=clockTxt(+c.dataset.dl);c.textContent=r.t;c.classList.toggle('past',r.past)})},30000);
   el.querySelectorAll('.tpay [data-dis]').forEach(b=>{const card=b.closest('.tpay'),h=b.onclick;b.onclick=e=>{e.stopPropagation();card.classList.add('gone');setTimeout(()=>h.call(b,e),350)}})}
 /* ---------- must do today (A1) ---------- */
 function londonDate(ymd,h,m){const g=new Date(ymd+'T'+String(h).padStart(2,'0')+':'+String(m||0).padStart(2,'0')+':00Z');
@@ -1915,11 +1976,13 @@ function clockTxt(ms){const r=ms-Date.now();if(r<=0)return {t:'Deadline passed -
 function acctFor(x){const c=DATA.cfo||{},A=(c.cash||[]).map(a=>Object.assign({mine:1},a)).concat((c.other_cash||[]).map(a=>Object.assign({other:1},a)));const t=[x.what,x.amount_note,x.to].join(' ').toLowerCase();
   return A.find(a=>{const n=String(a.name).split('(')[0].trim().toLowerCase();return n.length>3&&t.includes(n)})||null}
 function mustDo(DIS){const t=today().getTime();return (DATA.payments||[]).filter(x=>['unpaid','overdue'].includes(x.status)&&x.due&&!DIS['p:'+x.id]&&(x.must||new Date(x.due+'T00:00:00').getTime()===t||(x.status==='overdue'&&new Date(x.due+'T00:00:00').getTime()<=t)))}
-function mustHtml(L){if(!L.length)return '';
-  return '<div class="tmust" role="alert"><div class="tmh"><span class="bell">⏰</span>Must do today</div>'+L.map(x=>{const dl=deadlineOf(x),a=acctFor(x),acn=a?String(a.name).split('(')[0].trim():'';
+function dayBadge(x){const d=daysTo(x.due);if(d<0)return '';const w=new Date(x.due+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  return '<span class="tday'+(d===0?' now':'')+'">📅 '+(d===0?'Today':d===1?'Tomorrow - '+w:w+' - in '+d+' days')+'</span>'}
+function mustHtml(L,hd){if(!L.length)return '';
+  return '<div class="tmust" role="alert"><div class="tmh"><span class="bell">⏰</span>'+(hd||'Must do today')+'</div>'+L.map(x=>{const dl=deadlineOf(x),a=acctFor(x),acn=a?String(a.name).split('(')[0].trim():'';
     const sub=[dl?'Must be in by <b>'+dl.lab+'</b>'+(acn?' - into <b>'+esc(acn)+'</b>':''):'',a?'That account has <b>'+money(a.gbp,'GBP',a.gbp<10?2:0)+'</b>'+(a.other?' (your other company)':''):'',x.why?esc(x.why):''].filter(Boolean).join(' · ');
     const ck=dl?clockTxt(dl.d.getTime()):null;
-    return '<div class="tmi" data-pid="'+esc(x.id)+'"><div class="tmt"><b>'+esc(x.to)+'</b><span>'+sub+'</span></div><div class="tmr">'+(ck?'<span class="clk'+(ck.past?' past':'')+'" data-dl="'+dl.d.getTime()+'">'+ck.t+'</span>':'')+'<span class="tma">'+(x.cur==='GBP'&&x.amount?money(x.amount,'GBP',x.amount%1?2:0):money(payGbp(x),'GBP'))+'</span><span class="tmok" data-dis="p:'+esc(x.id)+'" data-st="paid" data-t="'+esc(x.what)+'">✓ Done</span></div>'+mustPay(x)+mustDrafts(x)+'</div>'}).join('')+'</div>'}
+    return '<div class="tmi" data-pid="'+esc(x.id)+'"><div class="tmt"><b>'+esc(x.to)+'</b><span>'+sub+'</span></div><div class="tmr">'+(ck?'<span class="clk'+(ck.past?' past':'')+'" data-dl="'+dl.d.getTime()+'">'+ck.t+'</span>':hd&&hd!=='Must do today'?dayBadge(x):'')+'<span class="tma">'+(x.cur==='GBP'&&x.amount?money(x.amount,'GBP',x.amount%1?2:0):money(payGbp(x),'GBP'))+'</span><span class="tmok" data-dis="p:'+esc(x.id)+'" data-st="paid" data-t="'+esc(x.what)+'">✓ Done</span></div>'+mustPay(x)+mustDrafts(x)+'</div>'}).join('')+'</div>'}
 function mustPay(x){if(!x.link)return '';const {start}=cashWeeks(),need=payGbp(x),short=start<need;
   return '<a class="tmpay'+(short?' wait':'')+'" target="_blank" rel="noopener" href="'+esc(x.link)+'"><span class="pi">'+(short?'⏳':'💳')+'</span><span>'+esc(x.pay_label||'Pay now')+' ↗<small>'+(short?'The bank has '+money(start,'GBP')+' right now - pay when the money is in':'Opens the payment page - you press Pay')+'</small></span></a>'}
 function mustDrafts(x){const D=(x.drafts||[]).filter(d=>d&&d.url);if(!D.length)return '';
