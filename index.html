@@ -552,6 +552,15 @@ img.nofoto{object-fit:contain!important;background:#f3f5f5}
 
 /* A1: must do today + other company cash */
 /* A1 30 Nov: 'This week' strip + pay-in-3-days banner */
+.twk .twdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:12px 10px 4px;background:linear-gradient(#f7f8f8,#fff)}
+.twk .twday{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;border-radius:12px;background:#fff;border:1px solid #e3e6e6;min-width:0;animation:twpop .35s ease both}
+.twk .twday:nth-child(2){animation-delay:.04s}.twk .twday:nth-child(3){animation-delay:.08s}.twk .twday:nth-child(4){animation-delay:.12s}.twk .twday:nth-child(5){animation-delay:.16s}.twk .twday:nth-child(6){animation-delay:.2s}.twk .twday:nth-child(7){animation-delay:.24s}
+.twk .twday .dn{font-size:12px;font-weight:700;color:#565959;text-transform:uppercase}.twk .twday .dd{font-size:18px;font-weight:800;color:var(--ink,#0f1111);line-height:1.1}
+.twk .twday .dm{font-size:11px;font-weight:800;border-radius:8px;padding:1px 3px;letter-spacing:-.2px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.twk .twday .dm.in{background:#e3f4ec;color:#067d62}.twk .twday .dm.out{background:#fde7ea;color:#cc0c39}.twk .twday .dm.none{width:6px;height:6px;padding:0;border-radius:50%;background:#e3e6e6;margin-top:5px}
+.twk .twday.past{opacity:.45}.twk .twday.now{border:2px solid var(--orange);box-shadow:0 3px 10px rgba(255,153,0,.3);background:#fff8ec}.twk .twday.now .dn{color:#c45500}
+@keyframes twpop{from{opacity:0;transform:translateY(6px)}}
+@media(min-width:700px){.twk .twdays{gap:8px;padding:14px 16px 6px}.twk .twday .dm{font-size:12px}}
 .twk:empty{display:none}
 .twk{background:#fff;border-radius:14px;margin:12px 0;box-shadow:0 2px 10px rgba(15,17,17,.08);overflow:hidden;animation:tsin .4s ease}
 .twk .twh{background:var(--nav);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;flex-wrap:wrap}
@@ -1138,7 +1147,10 @@ function forecast(p){
   const xRate=p.xmas_units?p.xmas_units/31:0;
   const rate=d=>{let r=p.per_day||0;if(valRate&&d>=vS&&d<=vE)r=Math.max(r,valRate);if(xRate&&d>=xS&&d<=xE)r=Math.max(r,xRate*0.8);return r};
   const AL=arrivals(p),ARR={};AL.forEach(a=>{ARR[a.i]=(ARR[a.i]||0)+a.q});
-  const H=150;let s=p.stock||0,run=null,line=[],need60=0,need90=0,needLead=0,needVal=0;
+  /* A2 30 Nov: if the data has not been refreshed for 2+ days, take off what probably sold since, so run-out dates count down instead of sliding forward with the calendar */
+  const dd0=new Date(DATA.updated_at);dd0.setHours(0,0,0,0);const age=isNaN(dd0)?0:Math.max(0,Math.round((t0-dd0)/DAY));let sold=0;if(age>=2)for(let i=age;i>0;i--)sold+=rate(addD(t0,-i));
+  const stk=Math.max(0,Math.round((p.stock||0)-sold));
+  const H=150;let s=stk,run=null,line=[],need60=0,need90=0,needLead=0,needVal=0;
   for(let i=0;i<=H;i++){
     const d=addD(t0,i);
     if(ARR[i])s+=ARR[i];
@@ -1149,7 +1161,7 @@ function forecast(p){
     if(run===null&&s<=0&&(r>0||i>0)&&!(AL.length&&i<AL[0].i&&!(p.stock>0)&&AL[0].i<=14))run=i;
     s-=r;
   }
-  const have=(p.stock||0)+AL.reduce((t,a)=>t+a.q,0);
+  const have=stk+AL.reduce((t,a)=>t+a.q,0);
   let qty=Math.max(0,Math.ceil((needLead-have)/50)*50);
   /* A2 20 Nov: if new stock lands in time (gap <=2 days), judge the order on when the NEXT run-out is - stops 'order 1,550 now' on the doll set with 4,176 on the way */
   const nx0=run===null?null:AL.find(a=>a.i>=run)||null,lastA=AL.length?AL[AL.length-1].i:-1;let runD=run;
@@ -1165,10 +1177,10 @@ function forecast(p){
   else st='ok';
   const clr=clearItem(p);if(clr)st='clear';
   if(st==='stop'||st==='slow'||st==='clear')qty=0;
-  let left=p.per_day>0?Math.round(((p.stock||0)+(p.inbound||0))/p.per_day):null;if(run!==null&&(left===null||run<left))left=run;
+  let left=p.per_day>0?Math.round((stk+(p.inbound||0))/p.per_day):null;if(run!==null&&(left===null||run<left))left=run;
   if(st==='now'&&!qty&&!p.on_order)qty=Math.max(50,Math.ceil(need60/50)*50);
   const nx=run===null?null:AL.find(a=>a.i>run)||null,gap=run!==null&&nx?nx.i-run:null;
-  return {clr,AL,nx,gap,line,run,needVal:Math.round(needVal),need60:Math.round(need60),need90:Math.round(need90),qty,reorderIn,st,left,have,vS,vE,xS};
+  return {stk,age,clr,AL,nx,gap,line,run,needVal:Math.round(needVal),need60:Math.round(need60),need90:Math.round(need90),qty,reorderIn,st,left,have,vS,vE,xS};
 }
 /* A1 24 Nov: a 'Healthy' product that still runs dry before new stock lands gets an amber 'Short gap' badge, so the badge never fights the red 'Runs out' banner */
 const stBadge=f=>(f.st==='ok'&&f.nx&&f.gap>2)?['Short gap','s-soon']:ST[f.st];
@@ -1648,7 +1660,7 @@ function renderROF(){const el=$('ros'),old=$('rof');if(old)old.innerHTML='';if(!
   el.innerHTML='<div class="rosh"><b>🚨 Order now or run out</b><small>'+(L.length===1?'This sells':'These sell')+' out before new stock can arrive</small></div>'+L.map(({p,f})=>{
     const d=Math.max(0,f.run),pc=Math.max(6,Math.min(100,d/lead*100)),dr=draftFor(p);
     return '<div class="rosr" data-id="'+esc(p.id)+'"><img class="rosi" loading="lazy" src="'+img(p.img,160)+'" alt=""><div style="min-width:0"><div class="rosn">'+esc(p.name)+'</div>'+
-    '<div class="rosbar'+(d<=7?' hot':'')+'" title="'+d+' days of stock left"><i style="width:'+pc.toFixed(1)+'%"></i></div><div class="ross">'+(d<=0?'<b style="color:#cc0c39">Out now</b>':'Out ~<b>'+fmtD(addD(today(),d))+'</b>')+' · '+n0(p.stock)+' left</div></div>'+
+    '<div class="rosbar'+(d<=7?' hot':'')+'" title="'+d+' days of stock left"><i style="width:'+pc.toFixed(1)+'%"></i></div><div class="ross">'+(d<=0?'<b style="color:#cc0c39">Out now</b>':'Out ~<b>'+fmtD(addD(today(),d))+'</b>')+(d<=0&&f.age>=2?' · probably sold out':' · '+(f.age>=2?'about '+n0(f.stk):n0(p.stock))+' left')+'</div></div>'+
     '<div class="rosd'+(d>7?' amb':'')+'"><b>'+d+'</b><span>'+(d===1?'day left':'days left')+'</span></div>'+
     '<div class="rosx">'+(dr?'<a class="rosb" target="_blank" rel="noopener" href="'+esc(dr.url)+'">✉ Open draft <span style="font-weight:600;opacity:.8">to '+esc(dr.w)+'</span></a>':'<button class="rosb gh" data-ro="'+esc(p.id)+'">See what to order</button>')+'</div></div>'}).join('');
   el.querySelectorAll('.rosr').forEach(x=>x.onclick=e=>{if(e.target.closest('a'))return;openP(x.dataset.id)})}
@@ -1918,13 +1930,19 @@ function renderWeek(DIS,due){const el=$('twk');if(!el)return;const c=DATA.cfo;if
   const t0=today(),mon=addD(t0,-((t0.getDay()+6)%7)),sun=addD(mon,6);let W=[];try{W=cashWeeks().W}catch(e){}
   const cur=W.find(r=>r.w&&r.d<=t0&&addD(r.d,7)>t0);const inn=cur?Math.max(0,cur.in||0):0,out=cur?Math.max(0,cur.out||0):0,mx=Math.max(inn,out,1);
   let sp=[];try{sp=sentPays().filter(o=>o.t>=mon&&o.t<=addD(sun,1))}catch(e){}
-  const inTxt=sp.length?sp.map(o=>money(o.amt,o.cur||'GBP')+' lands '+o.t.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})).join(' + ')+' (already sent)':'Amazon payouts (best guess)';
+  const inTxt=sp.length?sp.map(o=>money(o.amt,o.cur||'GBP')+(o.t<today()?' was due ':' lands ')+o.t.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})).join(' + ')+(sp.some(o=>o.t<today())?' - check it is in Wise':' (already sent)'):'Amazon payouts (best guess)';
   const big=(due||[]).filter(x=>daysTo(x.due)>=-7).slice().sort((a,b)=>payGbp(b)-payGbp(a)).filter(x=>payGbp(x)>0).slice(0,2);
   const outTxt=big.length?'Biggest: '+big.map(x=>esc(String(x.to||'').split(/[\s(]/)[0].replace(/[^\w.&-]/g,''))+' '+money(payGbp(x),'GBP')).join(', '):'Bills and stock in the plan';
   const net=inn-out;
   const L=list().filter(x=>x.f.st==='now'&&x.f.qty>0).sort((a,b)=>(a.f.run??1e9)-(b.f.run??1e9)),soon=list().filter(x=>x.f.st==='soon'&&x.f.qty>0).length;
   const short=n=>String(n||'').replace(/\(.*?\)/g,'').split(/\s+/).slice(0,4).join(' ');
-  el.innerHTML='<div class="twh"><b>This week</b><span>'+mon.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' - '+sun.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</span></div><div class="twg">'+
+  /* A2 30 Nov: Mon-Sun day strip - green = money lands that day, red = a bill is due, today ringed in orange */
+  const dk=d=>ymd(d),DY={};for(let i=0;i<7;i++)DY[dk(addD(mon,i))]={i:0,o:0,ow:[],iw:[]};
+  sp.forEach(o=>{const k=dk(new Date(o.t.getFullYear(),o.t.getMonth(),o.t.getDate()));if(DY[k]){DY[k].i+=o.amt;DY[k].iw.push('Amazon payout')}});
+  (DATA.payments||[]).filter(x=>x.due&&x.status!=='paid'&&!(DIS||{})['p:'+x.id]&&DY[x.due]).forEach(x=>{const g=/^in/.test(x.id)?(x.cur==='GBP'||!x.cur?x.amount:0):payGbp(x),nm=String(x.to||'').split(/[\s(]/)[0].replace(/[^\w.&-]/g,'');if(/^in/.test(x.id)){DY[x.due].i+=g||0;DY[x.due].iw.push(nm)}else if(['unpaid','overdue','check'].includes(x.status)){DY[x.due].o+=g||0;DY[x.due].ow.push(nm)}});
+  const kk=v=>v>=1000?'£'+(v/1000).toFixed(v>=10000?0:1).replace(/\.0$/,'')+'k':'£'+n0(v);
+  const days='<div class="twdays">'+Object.keys(DY).map((k,i)=>{const d=addD(mon,i),x=DY[k],isT=+d===+t0,past=d<t0;return '<div class="twday'+(isT?' now':'')+(past?' past':'')+'" title="'+esc(d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+(x.iw.length?' - in: '+x.iw.join(', '):'')+(x.ow.length?' - pay: '+x.ow.join(', '):''))+'"><span class="dn">'+d.toLocaleDateString('en-GB',{weekday:'short'}).slice(0,3)+'</span><span class="dd">'+d.getDate()+'</span>'+(x.i>0?'<span class="dm in">'+kk(x.i)+'</span>':'')+(x.o>0?'<span class="dm out">'+kk(x.o)+'</span>':'')+((x.i||x.o)?'':'<span class="dm none"></span>')+'</div>'}).join('')+'</div>';
+  el.innerHTML='<div class="twh"><b>This week</b><span>'+mon.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' - '+sun.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</span></div>'+days+'<div class="twg">'+
    '<div class="twm">'+(cur?'<div class="twr"><span class="twl"><i>⬇️</i>Coming in</span><div class="twb in"><i data-w="'+(inn/mx*100).toFixed(1)+'"></i></div><span class="twv in">'+money(inn,'GBP')+'</span></div><div class="twd">'+inTxt+'</div>'+
    '<div class="twr"><span class="twl"><i>⬆️</i>Going out</span><div class="twb out"><i data-w="'+(out/mx*100).toFixed(1)+'"></i></div><span class="twv out">'+money(out,'GBP')+'</span></div><div class="twd">'+outTxt+'</div>'+
    '<div class="twy '+(net>=0?'ok':'bad')+'">'+(net>=0?'👍 More coming in than going out - about '+money(net,'GBP')+' ahead':'⚠️ About '+money(-net,'GBP')+' more going out than coming in')+'</div>'
@@ -1956,7 +1974,7 @@ function renderToday(){try{renderDidPay()}catch(e){console.error(e)}try{renderFi
    '<div class="tsv cash"><div class="ic">🏦</div><div class="l">Cash in the bank now</div><div class="v">'+money(start,'GBP')+'</div><div class="d">All your Amazon bank accounts together</div></div>'+
    '<div class="tsv due"><div class="ic">🧾</div><div class="l">To pay this week</div><div class="v">'+(due.length?money(dueSum,'GBP'):'£0')+'</div><div class="d">'+(due.length?due.length+' payment'+(due.length>1?'s':'')+(nGate?' - '+(nGate===due.length?(nGate>1?'all wait':'waits'):nGate+' wait')+' for the £5,000':' - see below'):'Nothing due')+'</div></div>'+
    '<div class="tsv safe'+(safe<=0?' zero':'')+'"><div class="ic">'+(safe>0?'✅':'✋')+'</div><div class="l">Safe to spend</div><div class="v">'+money(safe,'GBP')+'</div><div class="d">'+(safe>0?'Extra on new stock, on top of the plan':'Stick to the plan - nothing extra')+'</div></div></div>';
-  inc.forEach(x=>{h+='<div class="tsin"><span style="font-size:20px">💷</span><span><b>'+money(x.amount,x.cur||'GBP')+' coming in</b> '+(daysTo(x.due)<=0?'today':'by '+fmtD(new Date(x.due+'T00:00:00')))+' '+esc(String(x.to||'').replace(/^From/,'from'))+'. Pay the cards below once it lands.</span></div>'});
+  inc.forEach(x=>{h+='<div class="tsin"><span style="font-size:20px">💷</span><span>'+(daysTo(x.due)<0?'<b>'+money(x.amount,x.cur||'GBP')+' still not in</b> '+esc(String(x.to||'').replace(/^From/,'from'))+' - it was due '+fmtD(new Date(x.due+'T00:00:00'))+' ('+(-daysTo(x.due))+' days ago). Pay the cards below once it lands.':'<b>'+money(x.amount,x.cur||'GBP')+' coming in</b> '+(daysTo(x.due)===0?'today':'by '+fmtD(new Date(x.due+'T00:00:00')))+' '+esc(String(x.to||'').replace(/^From/,'from'))+'. Pay the cards below once it lands.')+'</span></div>'});
   h+='<div class="tsh">Pay this week</div>';
   const dueL=due.filter(x=>!mustIds.includes(x.id));
   h+=dueL.length?'<div class="tpays">'+dueL.map(x=>{const gt=gated(x),g5=go5(x),late=!gt&&!g5&&daysTo(x.due)<0;return '<div class="tpay'+(late?' late':'')+(gt?' wait':'')+(g5?' go5k':'')+'" data-pid="'+esc(x.id)+'"><div class="top"><div><span class="when">'+(gt?'⏳ Waits for the £5,000':g5?'💷 £5,000 is in - pay now':whenTxt(x))+'</span><div class="who" style="margin-top:5px">'+esc(x.to)+'</div><div class="wh">'+esc(x.what)+'</div>'+(gt?'<div class="wnote">Not late - on hold until the money is in. Nothing to do yet.</div>':'')+'</div><div class="amt">'+money(payGbp(x),'GBP')+(x.cur&&x.cur!=='GBP'&&x.amount?'<small>'+money(x.amount,x.cur)+'</small>':'')+'</div></div>'+
@@ -2288,7 +2306,9 @@ function vtlPay(id){if(!id)return null;const x=(DATA.payments||[]).find(p=>p.id=
 function vtlCalc(o){const S=DATA.shipping||{},M=(S.methods||{})[o.ship||'air']||{},t=today(),dt=s=>s?new Date(s+'T00:00:00'):null;
   const ord=dt(o.ordered),dep=o.deposit_paid?{st:'paid',d:o.deposit_paid}:vtlPay(o.deposit),bal=vtlPay(o.balance);let ready=dt(o.ready);
   let go=ready;if(ready&&ready<t)go=t; // already made - leaves once paid
-  const land=o.at_amazon?dt(o.at_amazon):go?addD(go,(M.days||12)+(S.checkin_days||7)):null;
+  /* A2 30 Nov: an order that has already left the factory lands from its real ship date (or its 'lands' date), not today + shipping - it was sliding a day later every day */
+  if(o.shipped)go=dt(o.shipped);
+  const land=o.at_amazon?dt(o.at_amazon):o.lands?dt(o.lands):go?addD(go,(M.days||12)+(S.checkin_days||7)):null;
   const V=DATA.season&&DATA.season.valentines,peak=V?dt(V.peak_from):null,vday=V?dt(V.date):null;
   let v='unk';if(land&&peak){const g=Math.round((land-peak)/DAY);v=g<=-7?'ok':g<=7?'mid':'bad';if(vday&&land>=vday)v='bad'}
   return {ord,dep,bal,ready,land,v,M}}
