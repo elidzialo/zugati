@@ -30,6 +30,14 @@ button{font-family:inherit;color:inherit}
 .bigring{flex:0 0 auto;margin-left:auto}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;position:relative;z-index:1}
 .stat{border-radius:16px;padding:11px 11px 10px;color:#1d1d1f}
+button.stat{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;position:relative;border:0;text-align:left;font:inherit;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;-webkit-tap-highlight-color:transparent;min-height:44px}
+button.stat:hover{box-shadow:0 6px 18px rgba(0,0,0,.25)}button.stat:active{transform:scale(.96)}
+.stat .sx{font-size:12px;font-weight:600;margin-top:5px;line-height:1.25;display:flex;align-items:center;gap:5px;opacity:.9}
+.stat .sx.bad{color:#b3261e;opacity:1}
+.stat .sd{flex:none;width:7px;height:7px;border-radius:50%;background:#1d1d1f}.stat .sd.up{background:#1f9d55}.stat .sd.ok{background:#1f9d55}.stat .sd.dn{background:#e5484d;animation:sdp 1.4s ease-in-out infinite}
+@keyframes sdp{50%{box-shadow:0 0 0 4px rgba(229,72,77,.25)}}
+.stat .sa{position:absolute;top:9px;right:9px;opacity:.45;display:flex}
+.sflash{animation:flsh 1.2s ease}@keyframes flsh{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px rgba(240,124,140,.7)}}
 .stat .v{font-size:19px;font-weight:700;line-height:1.2}.stat .l{font-size:12px;opacity:.75;font-weight:500}
 .s1{background:#c9f0d6}.s2{background:#ffd3da}.s3{background:#d6e4fb}
 /* sections */
@@ -1237,6 +1245,10 @@ function stairs(start,ev){const E=ev.filter(e=>e.a!=null);if(!E.length)return ''
   ev.filter(e=>e.a==null&&e.dir>0).forEach(e=>{const cx=X(e.n);g+=`<line x1="${cx}" x2="${cx}" y1="${y0}" y2="${y0-26}" stroke="#2f9a63" stroke-width="2" stroke-dasharray="3 3"/><circle cx="${cx}" cy="${y0-30}" r="9" fill="#2f9a63"/><text x="${cx}" y="${y0-26.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">+?</text>`});
   const t0=new Date();[0,7,14,21].forEach(n=>{const x=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+n);g+=`<text x="${X(n)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${n?x.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'Today'}</text>`});
   return `<div class="stairs"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Cash over the next 3 weeks">${g}</svg></div>`}
+function bankSay(d){try{const m=d.money;if(!m)return null;const ev=runEvents(d);if(!ev.length)return null;const rc=realCash(m);let bal=rc&&rc.v!=null?rc.v:+m.bank_balance||0,low=null,lowE=null;
+ ev.forEach(e=>{if(e.a!=null)bal+=e.dir*e.a;if(e.a!=null&&e.dir<0&&(low==null||bal<low)){low=bal;lowE=e}});
+ if(low!=null&&low<0)return {bad:true,t:'Short by '+gbp(-low)+' '+(lowE.n<=0?'today':lowE.n===1?'tomorrow':'on '+lowE.x.toLocaleDateString('en-GB',{weekday:'short'})+' '+lowE.x.getDate())};
+ return {bad:false,t:'Covered 3 weeks'}}catch(e){return null}}
 function runway(d){const m=d.money;if(!m)return '';const ev=runEvents(d);if(!ev.length)return '';const rc=realCash(m),start=rc&&rc.v!=null?rc.v:+m.bank_balance||0;
   let bal=start,low=null,lowE=null;const rows=ev.map(e=>{if(e.a!=null)bal+=e.dir*e.a;const b=bal;if(e.a!=null&&e.dir<0&&(low==null||b<low)){low=b;lowE=e}
     const day=e.n===0?'Today':e.n===1?'Tomorrow':e.x.toLocaleDateString('en-GB',{weekday:'short'});
@@ -1433,7 +1445,12 @@ function nudge(id){const r=nudgePrompt(id)||nudgeUrl(id);if(!r)return;const w=wi
 function render(){const d=DATA,o=allO();let h='';
  h+=`<div class="hero"><div class="top"><div class="brand"><b>SESA<i>.</i></b><small>ESTATES HUB</small></div><div class="upd"><i></i>${esc(ago(d.updated_at))}</div></div>
  <div class="hrow"><div><div class="hi">${greet()}, ${esc(first((me()||{}).name)||'Eli')}${USER?` <button class="hout" onclick="logout()">Log out</button>`:''}</div><div class="hisub" id="hisub">${subline(o)}</div>${(()=>{try{const u=watchItems().filter(x=>x.k==='h').length;return u?`<button class="hurg" data-wh="h">${ic('bell',14,2.6)}<b>${u}</b> need${u===1?'s':''} action now</button>`:''}catch(e){return ''}})()}</div><div class="bigring" id="hring">${heroRing()}</div></div>
- <div class="stats"><div class="stat s1"><div class="v">${d.money?gbp(d.money.rent_total):'-'}</div><div class="l">Rent in</div></div><div class="stat s2"><div class="v" id="openN">${o}</div><div class="l">Jobs open</div></div>${(()=>{const rc=realCash(d.money);return `<div class="stat s3"><div class="v">${d.money?(rc&&rc.v!=null?'~'+gbp(rc.v):gbp(d.money.bank_balance)):'-'}</div><div class="l">Bank${rc&&rc.v!=null?' <i class="est">est.</i>':''}</div></div>`})()}</div></div>`;
+ <div class="stats">${(()=>{/* A2 30 Nov: the 3 hero tiles are now shortcuts with a plain one-line status - Rent in opens Money, Jobs open jumps to today's 3 things, Bank opens the next-3-weeks runway */
+  const m=d.money,lm=m&&m.months&&m.months.length?m.months[m.months.length-1]:null,bs=bankSay(d),hm=!!m;
+  const rent=`<${hm?'button data-tab="money" data-go=".mhero"':'div'} class="stat s1"><div class="v">${m?gbp(m.rent_total):'-'}</div><div class="l">Rent in</div>${lm&&lm.rent?`<div class="sx"><i class="sd up"></i>${gbp(lm.rent)} in ${esc(lm.m)}</div>`:''}${hm?`<span class="sa">${ic('arrow',12,2.6)}</span>`:''}</${hm?'button':'div'}>`;
+  const jobs=`<button class="stat s2" data-tab="home" data-go="#stk"><div class="v" id="openN">${o}</div><div class="l">Jobs open</div><div class="sx">${TAB==='home'?'See today\'s 3':'Back to Today'}</div><span class="sa">${ic('arrow',12,2.6)}</span></button>`;
+  const rc=realCash(m);const bank=`<${hm?`button data-tab="money" data-go="${bs?'.runw':'.tiles'}"`:'div'} class="stat s3"><div class="v">${m?(rc&&rc.v!=null?'~'+gbp(rc.v):gbp(m.bank_balance)):'-'}</div><div class="l">Bank${rc&&rc.v!=null?' <i class="est">est.</i>':''}</div>${bs?`<div class="sx ${bs.bad?'bad':''}"><i class="sd ${bs.bad?'dn':'ok'}"></i>${esc(bs.t)}</div>`:hm?`<div class="sx">No bills dated yet</div>`:''}${hm?`<span class="sa">${ic('arrow',12,2.6)}</span>`:''}</${hm?'button':'div'}>`;
+  return rent+jobs+bank})()}</div></div>`;
  h+=`<div class="sec${SLIDE?' '+SLIDE:''}">`;
  if(TAB==='money'&&d.money)h+=money(d.money);else{const i=d.properties.findIndex(p=>p.id===TAB);if(i>=0)h+=prop(d.properties[i],i);else{TAB='home';h+=home(d)}}
  h+=`</div>`;
@@ -1480,7 +1497,7 @@ document.addEventListener('click',e=>{if(e.target.id==='shade')return closeSheet
  const t=e.target.closest('[data-tab],[data-task],[data-t3],#morebtn');if(!t)return;
  if(t.dataset.task)return tick(t.dataset.task,t,'task');if(t.dataset.t3)return tick(t.dataset.t3,t,'t3');
  if(t.id==='morebtn'){WX=!WX;const w=document.getElementById('watch');if(w)w.innerHTML=watchBlock();return}
- if(t.dataset.tab)setTab(t.dataset.tab)});
+ if(t.dataset.tab){setTab(t.dataset.tab);const g=t.dataset.go&&document.querySelector(t.dataset.go);if(g)setTimeout(()=>{g.scrollIntoView({block:'start',behavior:'smooth'});g.classList.add('sflash');setTimeout(()=>g.classList.remove('sflash'),1300)},80)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();const f=e.target.closest&&e.target.closest('[data-fold]');if(f&&e.target===f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fold(f)}});
 (async()=>{if(USER&&!SESS){const em=USER.email;USER=null;forgetPw('sesaPartner');try{localStorage.removeItem('sesaUser')}catch(e){}partnerForm(true);document.getElementById('pem').value=em||'';return}
  const pk=USER&&remPw('sesaPartner');if(pk){try{skeleton(true);await load(pk);skeleton(false);showApp();return}catch(e){skeleton(false);KEY=null;USER=null;forgetPw('sesaPartner');try{localStorage.removeItem('sesaUser')}catch(e){};document.getElementById('app').classList.add('hidden');document.getElementById('gate').classList.remove('hidden');partnerForm(true)}return}
