@@ -70,6 +70,10 @@ h2{font-size:21px;margin:30px 0 4px;font-weight:700}
 .act p{margin:0;font-size:14px}
 .btn{display:inline-block;background:var(--orange);border:1px solid #c7811b;color:#111;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none!important}
 .btn.ghost{background:#fff;border-color:var(--line)}
+/* A2 1 Dec: the 'open the exact draft' button is the big one-tap action on a job card */
+.act .btn.drb2{font-size:15px;font-weight:800;padding:11px 20px;min-height:44px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 0 #c7811b;transition:transform .12s}
+.act .btn.drb2:active{transform:translateY(2px);box-shadow:none}
+@media(max-width:600px){.act .btn.drb2{width:100%;justify-content:center}}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
 /* filter chips */
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -1295,7 +1299,12 @@ function afterCost(p){const b=p.buy;if(!noCost(p)||!b||!b.unit_usd||!p.units30||
 function ncTag(p,big){if(!noCost(p)||p.profit30==null)return '';const a=afterCost(p);return '<div class="nct'+(big?' big':'')+'" title="Sellerboard has no stock cost for this product">⚠ before stock cost'+(a!=null?'<br><b>~'+money(a,p.cur)+'</b> after (est.)':'')+'</div>'}
 function isHid(v){return !!v&&!(v.st==='snooze'&&(v.until||'')<=ymd(today()))}
 /* A2 22 Nov: a task about a supplier draft opens THAT supplier's drafts in Gmail, not the whole drafts folder */
-function supDraftUrl(s){const e=((DATA.suppliers||{})[s]||{}).email;if(!e)return null;return 'https://mail.google.com/mail/?authuser=eli@zelr.co.uk#search/in%3Adrafts+to%3A'+encodeURIComponent(e)}
+function supRec(s){const S=DATA.suppliers||{};if(S[s])return S[s];const f=String(s||'').split(/[\s(]/)[0].toLowerCase();const k=Object.keys(S).find(k=>k.toLowerCase()===String(s||'').toLowerCase())||Object.keys(S).find(k=>k.split(/[\s(]/)[0].toLowerCase()===f);return k?S[k]:null}
+/* A2 1 Dec: nice supplier name ('AVASK' -> 'Avask') */
+function supNice(s){const S=DATA.suppliers||{},f=String(s||'').split(/[\s(]/)[0].toLowerCase(),k=Object.keys(S).find(k=>k.split(/[\s(]/)[0].toLowerCase()===f&&/[a-z]/.test(k.slice(1)));return k?k.split(/[\s(]/)[0]:sFirst(s)}
+/* A2 1 Dec (A3 priority): a task whose link IS the draft (Gmail ...?compose=...) opens that exact draft from one big button */
+function directDraft(x){return x&&x.link&&/[?&#]compose=/.test(x.link)&&!/^bin|old drafts/i.test(x.link_label||'')?{u:x.link,w:supNice(x.who)}:null}
+function supDraftUrl(s){const e=(supRec(s)||{}).email;if(!e)return null;return 'https://mail.google.com/mail/?authuser=eli@zelr.co.uk#search/in%3Adrafts+to%3A'+encodeURIComponent(e)}
 function taskDraft(x){if(!draftAge(x)&&!/draft/i.test([x.link,x.link_label].join(' ')))return null;/* A2: 'bin the old drafts' is not a draft to send */const u=supDraftUrl(x.who);return u?{u,w:sFirst(x.who)}:null}
 /* A2 23 Nov: 'Draft ready - waiting N days' badge so Eli sees a draft costs nothing to send */
 function draftAge(x){const tx=[x.title,x.detail].join(' ');if(!/\bdraft\s*(\(|ready|is ready|still)|new draft|draft ready/i.test(tx))return null;
@@ -1365,7 +1374,7 @@ function renderActs(){
   const t=(DATA.tasks||[]).slice().sort((a,b)=>({urgent:0,high:1,normal:2}[a.level]-{urgent:0,high:1,normal:2}[b.level]));
   let DIS={};try{DIS=JSON.parse(localStorage.getItem('zdis')||'{}')}catch(e){}
   renderAlert();try{renderShips()}catch(e){console.error(e)}const all=t.filter(x=>!isHid(DIS['t:'+x.id])&&!(x.id==='t27'&&x===(DATA.tasks||[])[0]&&x.level==='urgent')&&!(x.id==='t27'&&/restart|back|on its way|resum/i.test(x.title||'')));const hid=t.length-all.length;window._actsAll=window._actsAll||false;const shown=window._actsAll?all:all.slice(0,3);
-  $('acts').innerHTML=shown.map(x=>'<div class="card act '+esc(x.level)+'"><div class="meta">'+esc(x.who)+(x.due?' · by '+fmtD(new Date(x.due+'T00:00:00')):'')+'</div>'+draftBadge(x)+'<div class="tt">'+esc(x.title)+'</div><p>'+esc(x.detail)+'</p><div class="btns">'+(()=>{const dr=taskDraft(x),gen=x.link&&/#drafts$/.test(x.link);return (dr?'<a class="btn drb2" target="_blank" rel="noopener" href="'+esc(dr.u)+'">✉ Open the '+esc(dr.w)+' draft</a>':'')+(x.link&&!(dr&&(gen||/draft/i.test(x.link_label||'')))?'<a class="btn'+(dr?' ghost':'')+'" target="_blank" rel="noopener" href="'+esc(x.link)+'">'+esc(x.link_label||'Open')+'</a>':'')})()+(x.email?'<a class="btn ghost" target="_blank" rel="noopener" href="'+esc(x.email)+'">Open email</a>':'')+'</div><div class="tact"><span class="tb ok" data-dis="t:'+esc(x.id)+'" data-st="done" data-t="'+esc(x.title)+'">✓ Done</span><span class="tb no" data-dis="t:'+esc(x.id)+'" data-st="not relevant" data-t="'+esc(x.title)+'">✕ Not relevant</span><span class="tb zz" data-dis="t:'+esc(x.id)+'" data-st="snooze" data-t="'+esc(x.title)+'">💤 Tomorrow</span></div></div>').join('')+(hid?'<div><span class="hidtog" id="unhide">'+(()=>{const z=t.filter(x=>{const v=DIS['t:'+x.id];return isHid(v)&&v.st==='snooze'}).length;return (hid-z?(hid-z)+' hidden':'')+(hid-z&&z?' · ':'')+(z?z+' back tomorrow':'')})()+' - show again</span></div>':'')+(all.length>3?'<div class="more"><span class="btn ghost" id="actmore">'+(window._actsAll?'Show less':'Show all '+all.length+' jobs')+'</span></div>':'');
+  $('acts').innerHTML=shown.map(x=>'<div class="card act '+esc(x.level)+'"><div class="meta">'+esc(x.who)+(x.due?' · by '+fmtD(new Date(x.due+'T00:00:00')):'')+'</div>'+draftBadge(x)+'<div class="tt">'+esc(x.title)+'</div><p>'+esc(x.detail)+'</p><div class="btns">'+(()=>{const dd=directDraft(x);if(dd)return '<a class="btn drb2" target="_blank" rel="noopener" href="'+esc(dd.u)+'">✉ Open the '+esc(dd.w)+' draft</a>';const dr=taskDraft(x),gen=x.link&&/#drafts$/.test(x.link);return (dr?'<a class="btn drb2" target="_blank" rel="noopener" href="'+esc(dr.u)+'">✉ Open the '+esc(dr.w)+' draft</a>':'')+(x.link&&!(dr&&(gen||/draft/i.test(x.link_label||'')))?'<a class="btn'+(dr?' ghost':'')+'" target="_blank" rel="noopener" href="'+esc(x.link)+'">'+esc(x.link_label||'Open')+'</a>':'')})()+(x.email?'<a class="btn ghost" target="_blank" rel="noopener" href="'+esc(x.email)+'">Open email</a>':'')+'</div><div class="tact"><span class="tb ok" data-dis="t:'+esc(x.id)+'" data-st="done" data-t="'+esc(x.title)+'">✓ Done</span><span class="tb no" data-dis="t:'+esc(x.id)+'" data-st="not relevant" data-t="'+esc(x.title)+'">✕ Not relevant</span><span class="tb zz" data-dis="t:'+esc(x.id)+'" data-st="snooze" data-t="'+esc(x.title)+'">💤 Tomorrow</span></div></div>').join('')+(hid?'<div><span class="hidtog" id="unhide">'+(()=>{const z=t.filter(x=>{const v=DIS['t:'+x.id];return isHid(v)&&v.st==='snooze'}).length;return (hid-z?(hid-z)+' hidden':'')+(hid-z&&z?' · ':'')+(z?z+' back tomorrow':'')})()+' - show again</span></div>':'')+(all.length>3?'<div class="more"><span class="btn ghost" id="actmore">'+(window._actsAll?'Show less':'Show all '+all.length+' jobs')+'</span></div>':'');
   const am=$('actmore');if(am)am.onclick=()=>{window._actsAll=!window._actsAll;renderActs()};wireDis($('acts'));const uh=$('unhide');if(uh)uh.onclick=()=>{Object.keys(DIS).filter(k=>k.startsWith('t:')&&isHid(DIS[k])).forEach(k=>delete DIS[k]);try{localStorage.setItem('zdis',JSON.stringify(DIS))}catch(e){}renderActs()};
 }
 function list(){return DATA.products.filter(p=>p.account===ACC).map(p=>({p,f:forecast(p)}))}
@@ -2036,7 +2045,10 @@ function mustHtml(L,hd){if(!L.length)return '';
     return '<div class="tmi" data-pid="'+esc(x.id)+'"><div class="tmt"><b>'+esc(x.to)+'</b>'+failB(x,1)+halfBar(x)+'<span>'+sub+'</span></div><div class="tmr">'+(daysTo(x.due)<0&&hd&&hd!=='Must do today'?dayBadge(x):ck?'<span class="clk'+(ck.past?' past':'')+'" data-dl="'+dl.d.getTime()+'">'+ck.t+'</span>':hd&&hd!=='Must do today'?dayBadge(x):'')+'<span class="tma">'+(x.cur==='GBP'&&x.amount?money(x.amount,'GBP',x.amount%1?2:0):money(payGbp(x),'GBP'))+'</span><span class="tmok" data-dis="p:'+esc(x.id)+'" data-st="paid" data-t="'+esc(x.what)+'">✓ Done</span></div>'+mustPay(x)+mustDrafts(x)+'</div>'}).join('')+'</div>'}
 function mustPay(x){if(!x.link)return '';const {start}=cashWeeks(),need=payGbp(x),short=start<need;
   return '<a class="tmpay'+(short?' wait':'')+'" target="_blank" rel="noopener" href="'+esc(x.link)+'"><span class="pi">'+(short?'⏳':'💳')+'</span><span>'+esc(x.pay_label||'Pay now')+' ↗<small>'+(short?'The bank has '+money(start,'GBP')+' right now - pay when the money is in':'Opens the payment page - you press Pay')+'</small></span></a>'}
-function mustDrafts(x){const D=(x.drafts||[]).filter(d=>d&&d.url);if(!D.length)return '';
+function mustDrafts(x){let D=(x.drafts||[]).filter(d=>d&&d.url);
+  /* A2 1 Dec: no drafts on the payment - borrow the matching task's exact Gmail draft (av1 AVASK -> t30) */
+  if(!D.length){let DS={};try{DS=JSON.parse(localStorage.getItem('zdis')||'{}')||{}}catch(e){}const f=sFirst(x.to).toLowerCase(),t=(DATA.tasks||[]).find(t=>sFirst(t.who).toLowerCase()===f&&!isHid(DS['t:'+t.id])&&directDraft(t));if(t){const dd=directDraft(t);D=[{url:dd.u,label:'Open the '+dd.w+' draft',note:'Ready in Gmail - you just press Send'}]}}
+  if(!D.length)return '';
   return (D.length>1?'<div class="tmdq">Pick one - each opens a ready email in Gmail (nothing is sent until you press Send):</div>':'')+'<div class="tmd">'+D.map((d,i)=>'<a class="'+(i?'hd':'pt')+'" target="_blank" rel="noopener" href="'+esc(d.url)+'">'+(D.length===1?'✉ ':i?'✋ ':'💳 ')+esc(d.label||'Open draft')+(d.note?'<small>'+esc(d.note)+'</small>':'')+'</a>').join('')+'</div>'}
 
 /* ---- Amazon money coming in: when payouts land in Wise ---- */
@@ -2068,6 +2080,12 @@ function sentPays(){const P=window.PAYX||DATA.payouts||{},out=[],nowMs=Date.now(
   const t0=today();let y=t0.getFullYear();if(mo>t0.getMonth()+1)y--;const ymdS=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(+m[2]).padStart(2,'0');
   const req=londonDate(ymdS,+m[4],+m[5]);if(Ld.some(l=>Math.abs(l.amount-amt)<1&&new Date(l.landed)>req))return;
   out.push({amt,cur:'GBP',t:piLand(req),req:req.toISOString(),task:x.id})});
+ /* A2 1 Dec: the task wording changed and the £1,232 (lands 2 Dec) fell off the This week strip - also read confirmed payouts from the money log (cfo.leaks: 'sent a £X payout (lands ~D Mon)') */
+ ((DATA.cfo||{}).leaks||[]).forEach(x=>{const m=String(x.note||'').match(/sent\s+(?:a\s+)?£\s?([\d,]+(?:\.\d+)?)[^.]*?lands?\s*~?\s*(\d{1,2})\s+([A-Za-z]{3})/i);if(!m||!x.date)return;
+  const amt=parseFloat(m[1].replace(/,/g,'')),mo=MO[m[3].toLowerCase()];if(!(amt>0)||mo==null||out.some(o=>Math.abs(o.amt-amt)<1))return;
+  const sd=new Date(x.date+'T00:00:00');let y=sd.getFullYear();if(mo<sd.getMonth())y++;
+  if(Ld.some(l=>Math.abs(l.amount-amt)<1&&new Date(l.landed)>=sd))return;
+  out.push({amt,cur:'GBP',t:new Date(y,mo,+m[2],4,15),req:londonDate(x.date,12,0).toISOString(),log:1})});
  return out.filter(o=>o.t&&o.t.getTime()>nowMs-36*36e5)}
 function renderPayin(){const el=$('payin');if(!el)return;const P=window.PAYX||DATA.payouts;if(!P){el.innerHTML='';return}
  const R=P.rule||{},nowL=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/London'}));
