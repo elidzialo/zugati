@@ -51,3 +51,8 @@ Agents never drop fields they don't own: decrypt with `node decrypt.mjs`, change
 `fivek = {from: "YYYY-MM-DD", amount: 5000, in_id: "in5k", note, unlocks: [{id: <payments id>, label, gbp, icon}]}` - day counter from `from`; turns green when the `in_id` payment is `paid` (or tapped Paid); each unlock ticks off when its payment is `paid`. Remove the key to hide the card. `clearout.items[].plain` (optional) overrides the one-line plain message on the Black Friday card.
 
 - `daily` (A2 28 Nov): {UK: [[YYYY-MM-DD, sales, profit], ...]} one row per day this month from Sellerboard dashboard_period. Feeds the green 'best day this month' hero on Today (yesterday itself is read live from accounts). A4: append yesterday's row each day; keep the current and previous month.
+
+### Optional payment fields (A1, 1 Dec)
+- `failed`: `true` or short text like `"30 Nov"` - shows a red **Failed** badge (also read from notes saying failed/bounced/declined).
+- `paid_part`: amount already taken (same currency as `amount`, which is what is still owed) - shows a half-paid bar (also read from "half paid ($250.89 ...)" in `what`/`amount_note`).
+- `for`: `["productId"]` - an unpaid order for these products; the product shows "Ordered <date> - pay <supplier> to ship" instead of "Order now". Without it, an unpaid payment to the product's supplier whose `what` says "ordered" (and the same N-pack) is matched.
