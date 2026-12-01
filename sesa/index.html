@@ -33,7 +33,10 @@ button{font-family:inherit;color:inherit}
 button.stat{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;position:relative;border:0;text-align:left;font:inherit;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;-webkit-tap-highlight-color:transparent;min-height:44px}
 button.stat:hover{box-shadow:0 6px 18px rgba(0,0,0,.25)}button.stat:active{transform:scale(.96)}
 .stat .sx{font-size:12px;font-weight:600;margin-top:5px;line-height:1.25;display:flex;align-items:center;gap:5px;opacity:.9}
-.stat .sx.bad{color:#b3261e;opacity:1}
+.stat .sx.bad{color:#b3261e;opacity:1;background:none;padding:0;align-items:flex-start}
+/* A2 1 Dec: the global .bad chip colour was painting a cramped pink box behind 'Short by £X today' in the Bank tile - now plain red text with the pulsing dot; the tile turns softly red with a red rim so the warning still shouts */
+.stat .sx.bad .sd{margin-top:4px}
+button.stat.short{box-shadow:inset 0 0 0 2px #e5484d;background-image:linear-gradient(180deg,rgba(229,72,77,.16),rgba(229,72,77,0) 70%)}
 .stat .sd{flex:none;width:7px;height:7px;border-radius:50%;background:#1d1d1f}.stat .sd.up{background:#1f9d55}.stat .sd.ok{background:#1f9d55}.stat .sd.dn{background:#e5484d;animation:sdp 1.4s ease-in-out infinite}
 @keyframes sdp{50%{box-shadow:0 0 0 4px rgba(229,72,77,.25)}}
 .stat .sa{position:absolute;top:9px;right:9px;opacity:.45;display:flex}
@@ -915,9 +918,10 @@ async function go(){const pw=document.getElementById('pw').value;document.getEle
  catch(e){KEY=null;skeleton(false);document.getElementById('app').classList.add('hidden');document.getElementById('app').innerHTML='';document.getElementById('gate').classList.remove('hidden');forgetPw('sesaRemember');document.getElementById('err').classList.remove('hidden');const g=document.getElementById('pw');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake')}}
 function ago(t){const m=Math.round((Date.now()-new Date(t))/60000);if(!isFinite(m))return 'recently';if(m<2)return 'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<48)return h+'h ago';return Math.round(h/24)+' days ago'}
 function greet(){const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
-const short=n=>String(n).replace(/^\d+\s*/,'').replace(/ Road South$/,'').replace(/ HMO$/,'');
+/* A2 1 Dec: '19-21 Boscombe Road' lost only the '19' and showed '-21 Boscombe...' - strip number ranges too */
+const short=n=>String(n).replace(/^\d+[a-z]?(?:\s*[-–]\s*\d+[a-z]?)?\s+/i,'').replace(/ Road South$/,'').replace(/ HMO$/,'');
 /* A2 27 Nov: nav needs short names now there are 3 properties (was 'St Andre...', 'Trafalga...') */
-const navName=n=>short(n).replace(/ (Square|Street|Road|Avenue|Lane|Close|Terrace)$/,'');
+const navName=n=>short(n).split(',')[0].trim().replace(/ (Square|Street|Road|Avenue|Lane|Close|Terrace)$/,'');
 /* A2 27 Nov: a property we are still buying (sale agreed, not completed) - no rent is expected, so no red 'chase' states */
 function buying(p){if(!p)return false;const t=[p.status,p.event].join(' ');if(/\bcompleted\b|completion (?:done|happened)|keys (?:in|collected)/i.test(t))return false;
  if(/sale agreed|not ours yet|new purchase|until completion|buying/i.test(t))return true;const e=((DATA.money||{}).expected||[]).find(x=>clockProp(x)===p);return !!(e&&/not ours yet|until completion/i.test(e.note||''))}
@@ -1449,7 +1453,7 @@ function render(){const d=DATA,o=allO();let h='';
   const m=d.money,lm=m&&m.months&&m.months.length?m.months[m.months.length-1]:null,bs=bankSay(d),hm=!!m;
   const rent=`<${hm?'button data-tab="money" data-go=".mhero"':'div'} class="stat s1"><div class="v">${m?gbp(m.rent_total):'-'}</div><div class="l">Rent in</div>${lm&&lm.rent?`<div class="sx"><i class="sd up"></i>${gbp(lm.rent)} in ${esc(lm.m)}</div>`:''}${hm?`<span class="sa">${ic('arrow',12,2.6)}</span>`:''}</${hm?'button':'div'}>`;
   const jobs=`<button class="stat s2" data-tab="home" data-go="#stk"><div class="v" id="openN">${o}</div><div class="l">Jobs open</div><div class="sx">${TAB==='home'?'See today\'s 3':'Back to Today'}</div><span class="sa">${ic('arrow',12,2.6)}</span></button>`;
-  const rc=realCash(m);const bank=`<${hm?`button data-tab="money" data-go="${bs?'.runw':'.tiles'}"`:'div'} class="stat s3"><div class="v">${m?(rc&&rc.v!=null?'~'+gbp(rc.v):gbp(m.bank_balance)):'-'}</div><div class="l">Bank${rc&&rc.v!=null?' <i class="est">est.</i>':''}</div>${bs?`<div class="sx ${bs.bad?'bad':''}"><i class="sd ${bs.bad?'dn':'ok'}"></i>${esc(bs.t)}</div>`:hm?`<div class="sx">No bills dated yet</div>`:''}${hm?`<span class="sa">${ic('arrow',12,2.6)}</span>`:''}</${hm?'button':'div'}>`;
+  const rc=realCash(m);const bank=`<${hm?`button data-tab="money" data-go="${bs?'.runw':'.tiles'}"`:'div'} class="stat s3${bs&&bs.bad?' short':''}"><div class="v">${m?(rc&&rc.v!=null?'~'+gbp(rc.v):gbp(m.bank_balance)):'-'}</div><div class="l">Bank${rc&&rc.v!=null?' <i class="est">est.</i>':''}</div>${bs?`<div class="sx ${bs.bad?'bad':''}"><i class="sd ${bs.bad?'dn':'ok'}"></i>${esc(bs.t)}</div>`:hm?`<div class="sx">No bills dated yet</div>`:''}${hm?`<span class="sa">${ic('arrow',12,2.6)}</span>`:''}</${hm?'button':'div'}>`;
   return rent+jobs+bank})()}</div></div>`;
  h+=`<div class="sec${SLIDE?' '+SLIDE:''}">`;
  if(TAB==='money'&&d.money)h+=money(d.money);else{const i=d.properties.findIndex(p=>p.id===TAB);if(i>=0)h+=prop(d.properties[i],i);else{TAB='home';h+=home(d)}}
