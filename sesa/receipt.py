@@ -95,7 +95,7 @@ def main(src, pid, lid, out):
     for r in rows:
         run += r['due'] - r['paid']
         y -= 18
-        c.drawString(L, y, nice(r['d'])); c.drawString(L + 80, y, r['t'][:62])
+        c.drawString(L, y, nice(r['d'])); c.drawString(L + 80, y, (r['t'] if len(r['t'])<=44 else r['t'][:42]+'...'))
         if r['due']: c.drawRightString(Rm - 150, y, money(r['due']))
         if r['paid']: c.drawRightString(Rm - 75, y, money(r['paid']))
         c.drawRightString(Rm, y, money(run))
