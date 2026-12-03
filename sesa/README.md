@@ -41,3 +41,11 @@ The Nudge button opens Claude (claude.ai/new?q=...) with a one-line prompt to se
 - New tasks: `hub_state` rows with `custom = true` (item_id starts with `u`, `prop` = property id). Edits to refresh-made tasks: `edited = true` with the new `title` / `detail` / `level` - the page shows these over data.json.
 - Notes: table `public.hub_notes` (business_id, item_id, body, author_name, author_email, created_at). Same access rules; people can delete their own notes.
 - Refresh task: read hub_notes for progress on tasks (e.g. "paid", "booked") and respect edited titles; never delete custom tasks.
+
+## Property manager (3 Dec)
+- Rent book, rent statements and the safety/compliance grid on each property tab, plus a "Property manager" card on Today.
+- Data lives in its own file `pm.enc.json` (same data key, `SESA_PASSWORD=<data key> node pm-encrypt.mjs pm.json`; read it with `node decrypt.mjs pm.enc.json`). It is written ONLY by the "Property manager" scheduled task, so the hub refresh never overwrites it. Never commit pm.json.
+- Shape: `{updated_at, note, props: {<property id>: {company, since, collects, units[] {id, name, tenant, rent, every month|week, due_day, pays}, months[] "yyyy-mm", due[] {unit, month, amount, date, note?}, ledger[] {id, unit, month, date, amount, fee?, from, period, src, src2, ok}, flags[], comp_items[] {id, name, short, scope flat|building, every (months, 0 = one-off), law, why}, comp {"<item>:<unit id or b>": {st ok|due|missing|unknown|check|na, last?, expires?, proof?, note}}}}}`.
+- Ticks on the page: hub_state ids `rent:<prop>:<unit>:<yyyy-mm>` (rent marked done for that month) and `comp:<prop>:<item>:<unit|b>` (certificate renewed / checked that day). The task folds them into pm.json.
+- Rent statements open in a new tab with Print / save PDF. Only rent already due is counted.
+- To add a property: add a `props` entry keyed by the property's id in data.json.

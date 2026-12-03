@@ -736,6 +736,31 @@ h2 .cnt{font-size:12px;font-weight:600;background:var(--card);border:1px solid v
 #nav.many .nb{font-size:11px;letter-spacing:-.1px}
 @media (max-width:420px){.rds em{font-size:10.5px}.rdb{width:34px;height:34px;font-size:15px}.rdtrk{top:15px}.rdp{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.rds,.rdtrk i,.rds.c .rdb{animation:none;opacity:1}.rdtrk i{width:var(--w)}}
+/* PM 3 Dec: property manager - rent book, statements, safety grid (data in pm.enc.json, owned by the Property Manager task) */
+.pmw{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:14px 0;box-shadow:var(--shadow)}
+.pmh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.pmh .pi{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:0 0 42px}
+.pmh .pt{font-weight:700;font-size:16px;line-height:1.2}.pmh .ps{font-size:12.5px;color:var(--muted)}
+.pmbar{height:12px;border-radius:8px;background:var(--soft);overflow:hidden;display:flex;margin:6px 0 4px}.pmbar i{display:block;height:100%}
+.pmkey{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted);margin-bottom:10px}.pmkey span{display:inline-flex;align-items:center;gap:5px}.pmkey i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.rg{display:grid;gap:6px;align-items:stretch}.rg .hd{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;text-align:center;align-self:end}
+.rg .who{display:flex;align-items:center;gap:8px;min-width:0;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.rg .who .av{width:34px;height:34px;flex:0 0 34px;font-size:12px}.rg .who b{display:block;font-size:14px;line-height:1.15}.rg .who small{display:block;line-height:1.25;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc2{min-height:54px;border-radius:14px;border:0;cursor:pointer;padding:6px 4px;font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;position:relative}
+.rc2 small{font-weight:600;font-size:11.5px;opacity:.85}
+.rc2.paid,.rc2.done{background:var(--grnbg);color:var(--grn)}.rc2.part{background:var(--ambbg);color:var(--amb)}.rc2.late{background:var(--redbg);color:var(--red)}.rc2.soon{background:var(--soft);color:var(--muted)}.rc2.none{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.rc2.done:after{content:'';position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--grn)}
+.pmflags{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}.pmflags li{font-size:13px;background:var(--ambbg);color:var(--ink);border-radius:12px;padding:8px 10px 8px 30px;position:relative}.pmflags li:before{content:'!';position:absolute;left:10px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--amb);color:#fff;font-size:10px;font-weight:800;text-align:center;line-height:14px}
+.pmbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pmb{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.pmb.pri{background:var(--dark);color:#fff;border-color:var(--dark)}.pmb.ok{background:var(--grn);color:#fff;border-color:var(--grn)}
+.sg{display:grid;gap:5px;align-items:center}.sg .hd{font-size:11.5px;font-weight:700;color:var(--muted);text-align:center}.sg .it{font-size:13px;font-weight:600;line-height:1.2;background:none;border:0;padding:0;text-align:left;color:var(--ink);font-family:inherit;cursor:pointer}
+.sd2{height:38px;border-radius:12px;border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sd2.ok{background:var(--grnbg);color:var(--grn)}.sd2.due{background:var(--ambbg);color:var(--amb)}.sd2.missing{background:var(--redbg);color:var(--red)}.sd2.unknown{background:var(--soft);color:var(--muted);border:1px dashed var(--line)}.sd2.check{background:var(--bluebg);color:var(--blue)}.sd2.na{background:transparent;color:var(--muted);opacity:.6}
+.sgb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.sgb .sd2{justify-content:flex-start;gap:8px;padding:0 10px;height:46px;font-size:12.5px;text-align:left}.sgb .sd2 i{width:9px;height:9px;border-radius:50%;flex:0 0 9px;background:currentColor}
+.pmsub{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin:14px 0 6px}
+.pmrow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.pmrow:last-child{border-bottom:0}.pmrow span{color:var(--muted)}
+.pmok{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--grn);background:var(--grnbg);border-radius:20px;padding:2px 8px}
+.pmhome{display:grid;gap:8px}.pmhc{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:var(--shadow);width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
+.pmhc .n{font-weight:700;font-size:15px}.pmhc .s{font-size:12.5px;color:var(--muted)}.pmhc .r{margin-left:auto;text-align:right;font-size:12px;color:var(--muted)}.pmhc .r b{display:block;font-size:17px;color:var(--grn)}
 </style>
 </head>
 <body>
@@ -828,7 +853,7 @@ let DEL={};try{DEL=JSON.parse(localStorage.getItem('sesaDel')||'{}')}catch(e){}
 function saveDel(){try{localStorage.setItem('sesaDel',JSON.stringify(DEL))}catch(e){}}
 async function deriveKey(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])}
 let RAW='';
-async function load(pw){const r=await fetch('data.enc.json?t='+Date.now(),{cache:'no-store'});const e=await r.json();if(!KEY||pw)KEY=await deriveKey(pw,b64(e.salt),e.iter);const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},KEY,b64(e.ct));RAW=new TextDecoder().decode(p);if(SHARED())await pullState();DATA=JSON.parse(RAW);norm(DATA);applyShared(DATA);try{seenInit()}catch(e){DIFF=null}render()}
+async function load(pw){const r=await fetch('data.enc.json?t='+Date.now(),{cache:'no-store'});const e=await r.json();if(!KEY||pw)KEY=await deriveKey(pw,b64(e.salt),e.iter);if(pw)DK=pw;await loadPM();const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},KEY,b64(e.ct));RAW=new TextDecoder().decode(p);if(SHARED())await pullState();DATA=JSON.parse(RAW);norm(DATA);applyShared(DATA);try{seenInit()}catch(e){DIFF=null}render()}
 function norm(d){d.properties=d.properties||[];d.top3=d.top3||[];d.watch=d.watch||[];d.properties.forEach(p=>{p.units=p.units||[];p.tasks=(p.tasks||[]).filter(t=>!DEL[t.id]);p.name=p.name||'Property'});if(d.money){const m=d.money;m.months=m.months||[];m.payments=m.payments||[];m.costs_top=m.costs_top||[];m.expected=m.expected||[];
  /* A2 26 Nov: rent that has landed but is 'not yet in books' was missing from the rent totals (hero said £3,272 while Castleford's own clock said £4,820). Count it in the totals and its month, once. */
  if(!m._pend){m._pend=0;const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];m.payments.forEach(x=>{if(!/not yet in (the )?books/i.test(x.from||'')||!(+x.amount>0))return;m._pend+=+x.amount;const k=MN[new Date((x.date||'')+'T00:00:00').getMonth()];const mo=m.months.find(y=>y.m===k)||m.months[m.months.length-1];if(mo)mo.rent=Math.round(((+mo.rent||0)+(+x.amount))*100)/100});
@@ -1166,6 +1191,7 @@ function home(d){let h='';
   h+=`</div>`}
  if(d.money){const ms=d.money.months,mx=Math.max(...ms.map(x=>x.rent||0),1);
   h+=`<h2>Money</h2><button class="mt" data-tab="money"><div class="ic">${ic('pound',24,2.4)}</div><div><div class="v">${gbp(d.money.rent_total)}</div><div class="l">Rent in since Sep</div></div><div class="spark" aria-hidden="true">${ms.map(x=>`<span class="${x.partial?'pt':''}"><i style="height:${Math.max(4,Math.round((x.rent||0)/mx*34))}px"></i>${esc(String(x.m||'').charAt(0))}</span>`).join('')}</div></button>`}
+ h+=pmHome(d);
  if(d.watch.length)h+=`<h2>Heads up <span class="cnt">${d.watch.length}</span></h2><div id="watch">${watchBlock()}</div>`
  return h}
 /* D 21 Nov 09:47: Heads up radar - heat (act now / soon / keep in mind) from wording and dates, topic filter, date countdowns */
@@ -1376,7 +1402,7 @@ function roadCard(p){const R=roadOf(p),S=R.S,cur=S[Math.min(R.done,S.length-1)],
 function prop(p,i){let h='';const t=p.tasks.length,o=open_(p),att=p.units.filter(u=>u.tag!=='ok').length;
  h+=`<div class="pban ${GR[i%4]}"><div class="t">${esc(p.name)}</div><div class="a">${esc(p.area||'')}</div>${p.status?`<div class="s">${esc(p.status)}</div>`:''}${p.event?`<div class="ev">${ic('cal',16)} ${esc(String(p.event).replace(/^([A-Z])([A-Z]{3,})\b/,(m,a,b)=>a+b.toLowerCase()))}</div>`:''}${DATA.money?rentStrip(p):''}
  <div class="pstats"><div><b id="po">${o}</b><span>Jobs left</span></div><div><b>${p.units.length}</b><span>Units</span></div><div><b>${att}</b><span>Need a look</span></div></div></div>`;
- if(buying(p))h+=roadCard(p);h+=wxCard(p);h+=owedCard(p);
+ if(buying(p))h+=roadCard(p);h+=wxCard(p);h+=owedCard(p);h+=rentBook(p);h+=compBlock(p);
  h+=`<h2>Jobs <span class="cnt" id="pc">${t-o}/${t} done</span></h2>`;{const nd=Object.values(DEL).filter(v=>v.prop===p.id).length;h+=`<div class="jbar"><button class="own none addt" data-addtask="${esc(p.id)}">+ Add task</button>${nd?`<button class="own none undel" data-undel="1">${nd} deleted - bring back</button>`:''}</div>`}if(t)h+=jobMix(p);if(t)h+=topicMix(p.tasks.filter(x=>!DONE[x.id]).length?p.tasks.filter(x=>!DONE[x.id]):p.tasks);
  if(!t)h+=`<div class="alldone">Nothing to do here<small>Enjoy it while it lasts</small></div>`;
  for(const [lv,name,col] of LVLS){const ts=p.tasks.filter(x=>lvOf(x)===lv);if(!ts.length)continue;const lf=lvlLeft(p,lv);
@@ -1506,6 +1532,94 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();const f
 (async()=>{if(USER&&!SESS){const em=USER.email;USER=null;forgetPw('sesaPartner');try{localStorage.removeItem('sesaUser')}catch(e){}partnerForm(true);document.getElementById('pem').value=em||'';return}
  const pk=USER&&remPw('sesaPartner');if(pk){try{skeleton(true);await load(pk);skeleton(false);showApp();return}catch(e){skeleton(false);KEY=null;USER=null;forgetPw('sesaPartner');try{localStorage.removeItem('sesaUser')}catch(e){};document.getElementById('app').classList.add('hidden');document.getElementById('gate').classList.remove('hidden');partnerForm(true)}return}
  let pw;try{pw=sessionStorage.getItem('sesaPw')}catch(e){}if(!pw)pw=remPw('sesaRemember');if(pw){document.getElementById('pw').value=pw;go()}})();
+/* PM 3 Dec: property manager. PM = decrypted pm.enc.json {updated_at, note, props:{<property id>:{units, months, due, ledger, flags, comp_items, comp}}}.
+   "Mark done" ticks use DONE/hub_state with ids rent:<prop>:<unit>:<yyyy-mm> and comp:<prop>:<item>:<unit|b> (shared for email logins). */
+let PM=null,DK=null;const PMMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+async function loadPM(){if(!DK)return;try{const r=await fetch('pm.enc.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){PM=null;return}const e=await r.json();const k=await deriveKey(DK,b64(e.salt),e.iter);const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},k,b64(e.ct));PM=JSON.parse(new TextDecoder().decode(p))}catch(e){PM=null}}
+function pmOf(p){return PM&&PM.props&&PM.props[p.id]||null}
+function pmMon(m){const[y,mo]=String(m).split('-');return PMMON[+mo-1]+(y!==String(new Date().getFullYear())?' '+y.slice(2):'')}
+function pmDate(s){return s?new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'-'}
+function pmT0(){const t=new Date();t.setHours(0,0,0,0);return t}
+function pmWho(key){const r=(ROWS||[]).find(x=>x.item_id===key);return r&&r.updated_by_email?first((people().find(p=>p.email&&p.email.toLowerCase()===r.updated_by_email.toLowerCase())||{}).name||r.updated_by_email):null}
+function rentCell(p,P,u,m){const key=`rent:${p.id}:${u.id}:${m}`,d=(P.due||[]).find(x=>x.unit===u.id&&x.month===m),pays=(P.ledger||[]).filter(x=>x.unit===u.id&&x.month===m),paid=pays.reduce((a,x)=>a+(+x.amount||0),0),due=d?+d.amount:0;
+ let st,l1,l2;if(!d&&!paid){st='none';l1='-';l2=''}else if(DONE[key]){st='done';l1='Done';l2=paid?gbp(paid):''}
+ else if(paid>=due-0.5&&paid>0){st='paid';l1='Paid';l2=gbp(paid)}else if(paid>0){st='part';l1='Part';l2=gbp(paid)+' of '+gbp(due)}
+ else{const dd=d&&d.date?new Date(d.date+'T00:00:00'):null,n=dd?Math.round((dd-pmT0())/864e5):null;if(n!==null&&n<0){st='late';l1='Late';l2=(-n)+' day'+(n===-1?'':'s')}else{st='soon';l1=n===0?'Due today':n!==null?'Due '+dd.getDate()+(['th','st','nd','rd'][dd.getDate()%10>3||[11,12,13].includes(dd.getDate())?0:dd.getDate()%10]):'Due';l2=gbp(due)}}
+ return{key,d,pays,paid,due,st,l1,l2}}
+function pmMonthNow(P){/* the latest month where some rent has already fallen due */const td=new Date().toISOString().slice(0,10),ms=(P.months||[]).filter(m=>(P.due||[]).some(x=>x.month===m&&x.date<=td));return ms.slice(-1)[0]||(P.months||[])[0]}
+function rentBook(p){const P=pmOf(p);if(!P||!P.units||!P.units.length)return '';const ms=P.months||[],cur=pmMonthNow(P);
+ let exp=0,got=0,late=0;P.units.forEach(u=>{const c=rentCell(p,P,u,cur);exp+=c.due;got+=Math.min(c.paid,c.due||c.paid);if(c.st==='late')late++});
+ const pc=exp?Math.min(100,Math.round(got/exp*100)):0;
+ let h=`<div class="pmw" id="pmrent"><div class="pmh"><div class="pi" style="background:var(--grnbg);color:var(--grn)">${ic('pound',22,2.4)}</div><div><div class="pt">Rent book</div><div class="ps">${esc(pmMon(cur))}: <b style="color:var(--ink)">${gbp(got,2)}</b> in of ${gbp(exp,2)}${late?` - <b style="color:var(--red)">${late} late</b>`:''}</div></div></div>
+ <div class="pmbar" role="img" aria-label="${pc}% of this month's rent in"><i style="width:${pc}%;background:linear-gradient(90deg,#5bd68b,var(--grn))"></i></div>
+ <div class="pmkey"><span><i style="background:var(--grn)"></i>Paid</span><span><i style="background:#e3a32e"></i>Part paid</span><span><i style="background:var(--red)"></i>Late</span><span><i style="background:var(--line)"></i>Not due yet</span><span>Tap a box to check it or mark it done</span></div>
+ <div class="rg" style="grid-template-columns:minmax(0,1.5fr) repeat(${ms.length},minmax(0,1fr))"><span></span>${ms.map(m=>`<span class="hd">${esc(pmMon(m))}</span>`).join('')}`;
+ P.units.forEach((u,i)=>{h+=`<button class="who" data-pmst="${esc(p.id)}|${esc(u.id)}" aria-label="Rent statement for ${esc(u.name)}"><span class="av" style="background:${GC[i%4]}">${esc(initials(u.tenant))}</span><span style="min-width:0"><b>${esc(u.name)}</b><small>${esc(first(u.tenant))}</small><small>${gbp(u.rent,2)}/${u.every==='week'?'wk':'mo'}</small></span></button>`;
+  ms.forEach(m=>{const c=rentCell(p,P,u,m);h+=`<button class="rc2 ${c.st}" data-pmrent="${esc(p.id)}|${esc(u.id)}|${esc(m)}" aria-label="${esc(u.name)} ${esc(pmMon(m))}: ${esc(c.l1)} ${esc(c.l2)}">${esc(c.l1)}${c.l2?`<small>${esc(c.l2)}</small>`:''}</button>`})});
+ h+=`</div>`;if(P.flags&&P.flags.length)h+=`<ul class="pmflags">${P.flags.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`;
+ h+=`<div class="pmbtns"><button class="pmb pri" data-pmst="${esc(p.id)}|all">${ic('doc',16)} Rent statements</button></div></div>`;return h}
+function rentSheet(pid,uid,m){const p=DATA.properties.find(x=>x.id===pid),P=p&&pmOf(p),u=P&&P.units.find(x=>x.id===uid);if(!u)return;const c=rentCell(p,P,u,m),sh=document.getElementById('shade'),who=DONE[c.key]&&pmWho(c.key);
+ sh.innerHTML=`<div class="sheet" role="dialog" aria-label="Rent ${esc(u.name)} ${esc(pmMon(m))}"><div class="grab"></div><h3>${esc(u.name)} - ${esc(pmMon(m))} rent</h3><div class="sub">${esc(u.tenant)} - ${esc(u.pays||'')}</div>
+ <div class="pmrow"><span>Due</span><b>${c.d?gbp(c.due,2)+' on '+esc(pmDate(c.d.date)):'Nothing due'}</b></div>
+ <div class="pmrow"><span>Paid</span><b style="color:${c.paid>=c.due-0.5&&c.paid?'var(--grn)':'var(--ink)'}">${gbp(c.paid,2)}</b></div>
+ ${c.due-c.paid>0.5?`<div class="pmrow"><span>Still owed</span><b style="color:var(--red)">${gbp(c.due-c.paid,2)}</b></div>`:''}
+ ${c.d&&c.d.note?`<div class="pmrow"><span>Note</span><b style="font-weight:500;text-align:right">${esc(c.d.note)}</b></div>`:''}
+ ${c.pays.map(x=>`<div class="pmsub">Payment ${esc(pmDate(x.date))} ${x.ok?'<span class="pmok">'+ic('check',12,3)+' checked twice</span>':''}</div><div style="font-size:13.5px;line-height:1.5"><b>${gbp(x.amount,2)}</b> from ${esc(x.from)}${x.period?` for ${esc(x.period)}`:''}${x.fee?`, agent fee ${gbp(x.fee,2)}`:''}<br><span style="color:var(--muted)">1. ${esc(x.src||'')}${x.src2?'<br>2. '+esc(x.src2):''}</span></div>`).join('')}
+ <div class="pmbtns"><button class="pmb ${DONE[c.key]?'ok':'pri'}" data-pmdone="${esc(c.key)}" data-pmback="rent|${esc(pid)}|${esc(uid)}|${esc(m)}">${ic('check',16,3)} ${DONE[c.key]?'Marked done'+(who?' by '+esc(who):'')+' - undo':'Mark done for '+esc(pmMon(m))}</button><button class="pmb" data-pmst="${esc(pid)}|${esc(uid)}">${ic('doc',16)} Statement</button><button class="pmb" data-closesh="1">Close</button></div>
+ <div class="sub" style="margin-top:10px">${SHARED()?'Ticks save for everyone on the hub.':'Password login: ticks save on this device only.'}</div></div>`;sh.classList.remove('hidden')}
+function pmToggle(key){DONE[key]=!DONE[key];if(!DONE[key]){delete DONE[key];delete LOG[key]}else LOG[key]=new Date().toISOString();saveDone();saveLog();pushState(key,{done:!!DONE[key],done_at:DONE[key]?LOG[key]:null});if(DONE[key]){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}toast('Marked done')}}
+function stmtRows(p,P,u){const rows=[],td=new Date().toISOString().slice(0,10);(P.months||[]).forEach(m=>{const d=(P.due||[]).find(x=>x.unit===u.id&&x.month===m);if(d&&d.date<=td)rows.push({date:d.date,desc:'Rent due - '+pmMon(m)+(d.note?' ('+d.note+')':''),due:+d.amount,paid:0});
+ (P.ledger||[]).filter(x=>x.unit===u.id&&x.month===m).forEach(x=>rows.push({date:x.date,desc:'Received - '+x.from+(x.period?' ('+x.period+')':''),due:0,paid:+x.amount}))});
+ rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:b.due-a.due);let bal=0;rows.forEach(r=>{bal+=r.due-r.paid;r.bal=bal});return rows}
+function stmtHtml(p,P,u){const rows=stmtRows(p,P,u),td=rows.reduce((a,r)=>a+r.due,0),tp=rows.reduce((a,r)=>a+r.paid,0),bal=td-tp,f=n=>(n<-0.005?'-':'')+'£'+Math.abs(Number(n)).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}),nx=(P.due||[]).filter(x=>x.unit===u.id&&x.date>new Date().toISOString().slice(0,10)).sort((a,b)=>a.date<b.date?-1:1)[0];
+ return `<section class="st"><div class="sth"><div><div class="lg">SESA<i>.</i></div><div class="co">${esc(P.company||'Sesa Estates Ltd')}</div></div><div class="ttl">RENT STATEMENT<small>${esc(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}))}</small></div></div>
+ <div class="stm"><div><span>Property</span><b>${esc(u.name)}, ${esc(p.name)}</b></div><div><span>Tenant</span><b>${esc(u.tenant)}</b></div><div><span>Rent</span><b>${f(u.rent)} per ${u.every==='week'?'week':'month'}</b></div><div><span>Period</span><b>${esc(pmDate(P.since))} to today</b></div></div>
+ <table><thead><tr><th>Date</th><th>Details</th><th>Due</th><th>Paid</th><th>Balance</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(pmDate(r.date))}</td><td>${esc(r.desc)}</td><td>${r.due?f(r.due):''}</td><td>${r.paid?f(r.paid):''}</td><td>${f(r.bal)}</td></tr>`).join('')||'<tr><td colspan="5">Nothing yet</td></tr>'}</tbody>
+ <tfoot><tr><td colspan="2">Totals</td><td>${f(td)}</td><td>${f(tp)}</td><td>${f(bal)}</td></tr></tfoot></table>
+ <div class="stb ${bal>0.5?'owe':'ok'}">${bal>0.5?'Balance owed: '+f(bal):bal<-0.5?'In credit: '+f(-bal):'Fully paid up'}</div>
+ ${nx?`<div class="stf" style="font-size:13px;color:#1d1d1f">Next rent due: <b>${f(+nx.amount)}</b> on ${esc(pmDate(nx.date))}</div>`:''}<div class="stf">Rent before ${esc(pmDate(P.since))} was due to the previous owner. Payments are checked against the bank and the agent's statements.</div></section>`}
+function stmtOpen(pid,uid){const p=DATA.properties.find(x=>x.id===pid),P=p&&pmOf(p);if(!P)return;const us=uid==='all'?P.units:P.units.filter(x=>x.id===uid);if(!us.length)return;
+ const css=`body{font-family:Poppins,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d1d1f;margin:0;background:#f3f1ed}.bar{position:sticky;top:0;background:#1d1d1f;color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px}.bar button{background:#F07C8C;color:#fff;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+ .st{background:#fff;max-width:780px;margin:16px auto;padding:28px;border-radius:14px;page-break-after:always}.st:last-child{page-break-after:auto}.sth{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1d1d1f;padding-bottom:14px}.lg{font-size:26px;font-weight:700;letter-spacing:6px}.lg i{color:#F07C8C;font-style:normal}.co{font-size:12px;color:#6f6d68;letter-spacing:1px}.ttl{text-align:right;font-weight:700;letter-spacing:2px;font-size:15px}.ttl small{display:block;font-weight:500;letter-spacing:0;color:#6f6d68;font-size:12px}
+ .stm{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;margin:18px 0}.stm span{display:block;font-size:11px;color:#6f6d68;text-transform:uppercase;letter-spacing:1px}.stm b{font-size:14px}
+ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#6f6d68;border-bottom:1px solid #ddd;padding:8px 6px}td{padding:8px 6px;border-bottom:1px solid #eee;vertical-align:top}th:nth-child(n+3),td:nth-child(n+3){text-align:right;white-space:nowrap}tfoot td{font-weight:700;border-top:2px solid #1d1d1f;border-bottom:0}
+ .stb{margin-top:16px;padding:12px 14px;border-radius:10px;font-weight:700;font-size:15px}.stb.ok{background:#e0f3e7;color:#1f7a45}.stb.owe{background:#fbe6e1;color:#c2412d}.stf{margin-top:14px;font-size:11px;color:#6f6d68}
+ @media print{body{background:#fff}.bar{display:none}.st{margin:0;border-radius:0;padding:0 0 20px}}`;
+ const w=window.open('','_blank');if(!w){toast('Allow pop-ups to open the statement');return}
+ w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rent statement - ${esc(p.name)}</title><style>${css}</style></head><body><div class="bar"><span>${us.length>1?us.length+' statements':'Rent statement'}</span><button onclick="print()">Print / save PDF</button></div>${us.map(u=>stmtHtml(p,P,u)).join('')}</body></html>`);w.document.close()}
+const CST={ok:['Valid','var(--grn)'],due:['Due soon','#e3a32e'],missing:['Missing','var(--red)'],unknown:['Need proof','var(--muted)'],check:['To check','var(--blue)'],na:['Not needed yet','var(--muted)']};
+function compRec(p,P,it,uid){const k=it.id+':'+uid,key=`comp:${p.id}:${k}`,r=Object.assign({},(P.comp||{})[k]||{st:'unknown'});
+ if(DONE[key]){const d=(LOG[key]||'').slice(0,10);r.st='ok';r.mark=d;if(it.every&&d){const e=new Date(d+'T12:00:00');e.setMonth(e.getMonth()+it.every);r.expires=e.toISOString().slice(0,10)}}
+ if(r.expires&&r.st!=='na'){const n=Math.round((new Date(r.expires+'T00:00:00')-pmT0())/864e5);r.days=n;if(n<0)r.st='missing';else if(n<=60)r.st='due';else if(r.st!=='check')r.st='ok'}
+ return Object.assign(r,{key,k})}
+function compAll(p,P){const out=[];(P.comp_items||[]).forEach(it=>{(it.scope==='flat'?P.units.map(u=>u.id):['b']).forEach(uid=>out.push(compRec(p,P,it,uid)))});return out}
+function compBlock(p){const P=pmOf(p);if(!P||!P.comp_items)return '';const all=compAll(p,P),c={ok:0,due:0,missing:0,unknown:0,check:0,na:0};all.forEach(r=>c[r.st]++);const tot=all.length-c.na,pc=tot?Math.round(c.ok/tot*100):0;
+ const fl=P.comp_items.filter(x=>x.scope==='flat'),bl=P.comp_items.filter(x=>x.scope!=='flat');
+ let h=`<div class="pmw" id="pmsafe"><div class="pmh"><div class="pi" style="background:var(--bluebg);color:var(--blue)">${ic('check',22,2.6)}</div><div><div class="pt">Safety and compliance</div><div class="ps"><b style="color:var(--ink)">${c.ok} of ${tot}</b> in date with proof${c.missing?` - <b style="color:var(--red)">${c.missing} missing</b>`:''}${c.due?` - <b style="color:var(--amb)">${c.due} due soon</b>`:''}</div></div></div>
+ <div class="pmbar" role="img" aria-label="${pc}% compliant">${['ok','due','missing','check','unknown'].map(k=>c[k]?`<i style="width:${c[k]/tot*100}%;background:${k==='unknown'?'var(--line)':CST[k][1]}"></i>`:'').join('')}</div>
+ <div class="pmkey">${['ok','due','missing','unknown','check'].filter(k=>c[k]).map(k=>`<span><i style="background:${k==='unknown'?'var(--line)':CST[k][1]}"></i>${c[k]} ${CST[k][0].toLowerCase()}</span>`).join('')}</div>`;
+ if(fl.length){h+=`<div class="sg" style="grid-template-columns:minmax(0,1.6fr) repeat(${P.units.length},minmax(0,1fr))"><span></span>${P.units.map(u=>`<span class="hd">${esc(u.name.replace(/^Flat\s*/i,'F'))}</span>`).join('')}`;
+  fl.forEach(it=>{h+=`<button class="it" data-pmci="${esc(p.id)}|${esc(it.id)}">${esc(it.short)}</button>`+P.units.map(u=>{const r=compRec(p,P,it,u.id);return `<button class="sd2 ${r.st}" data-pmcomp="${esc(p.id)}|${esc(it.id)}|${esc(u.id)}" aria-label="${esc(it.name)} ${esc(u.name)}: ${CST[r.st][0]}">${r.st==='ok'?ic('check',14,3):r.st==='missing'?'!':r.st==='due'?(r.days+'d'):r.st==='na'?'-':'?'}</button>`}).join('')});h+=`</div>`}
+ if(bl.length){h+=`<div class="pmsub">Whole building</div><div class="sgb">${bl.map(it=>{const r=compRec(p,P,it,'b');return `<button class="sd2 ${r.st}" data-pmcomp="${esc(p.id)}|${esc(it.id)}|b"><i></i><span>${esc(it.short)}<br><small style="font-weight:600;opacity:.8">${esc(CST[r.st][0])}${r.days!=null&&r.st!=='missing'?' - '+r.days+'d':''}</small></span></button>`}).join('')}</div>`}
+ return h+`</div>`}
+function compSheet(pid,iid,uid){const p=DATA.properties.find(x=>x.id===pid),P=p&&pmOf(p),it=P&&P.comp_items.find(x=>x.id===iid);if(!it)return;const u=P.units.find(x=>x.id===uid),r=compRec(p,P,it,uid),sh=document.getElementById('shade'),who=DONE[r.key]&&pmWho(r.key);
+ sh.innerHTML=`<div class="sheet" role="dialog" aria-label="${esc(it.name)}"><div class="grab"></div><h3>${esc(it.name)}</h3><div class="sub">${esc(u?u.name+' - '+u.tenant:'Whole building')} - <b style="color:${CST[r.st][1]}">${esc(CST[r.st][0])}</b></div>
+ ${r.last||r.mark?`<div class="pmrow"><span>Last done</span><b>${esc(pmDate(r.last||r.mark))}${r.mark&&who?' (marked by '+esc(who)+')':''}</b></div>`:''}
+ ${r.expires?`<div class="pmrow"><span>Runs out</span><b style="color:${CST[r.st][1]}">${esc(pmDate(r.expires))}${r.days!=null?' - '+(r.days<0?(-r.days)+' days ago':'in '+r.days+' days'):''}</b></div>`:''}
+ ${it.every?`<div class="pmrow"><span>How often</span><b>${it.every%12?it.every+' months':it.every===12?'Every year':'Every '+it.every/12+' years'}</b></div>`:''}
+ ${r.note?`<div class="pmrow"><span>Latest</span><b style="font-weight:500;text-align:right">${esc(r.note)}</b></div>`:''}
+ ${r.proof?`<div class="pmrow"><span>Proof</span><a href="${esc(r.proof)}" target="_blank" rel="noopener">Open certificate</a></div>`:''}
+ <div class="pmsub">Why</div><div style="font-size:13.5px">${esc(it.why)}<br><span style="color:var(--muted);font-size:12px">${esc(it.law)}</span></div>
+ <div class="pmbtns"><button class="pmb ${DONE[r.key]?'ok':'pri'}" data-pmdone="${esc(r.key)}" data-pmback="comp|${esc(pid)}|${esc(iid)}|${esc(uid)}">${ic('check',16,3)} ${DONE[r.key]?'Marked done - undo':'Done today (new certificate / checked)'}</button><button class="pmb" data-closesh="1">Close</button></div>
+ <div class="sub" style="margin-top:10px">Send the certificate to eli@zelr.co.uk - the property manager files it and updates the date.</div></div>`;sh.classList.remove('hidden')}
+function pmHome(d){if(!PM||!PM.props)return '';const ps=d.properties.filter(p=>pmOf(p));if(!ps.length)return '';
+ return `<h2>Property manager</h2><div class="pmhome">${ps.map(p=>{const P=pmOf(p),cur=pmMonthNow(P);let exp=0,got=0,late=0;P.units.forEach(u=>{const c=rentCell(p,P,u,cur);exp+=c.due;got+=Math.min(c.paid,c.due||c.paid);if(c.st==='late')late++});
+  const all=P.comp_items?compAll(p,P):[],bad=all.filter(r=>r.st==='missing'||r.st==='due').length,unk=all.filter(r=>r.st==='unknown').length;
+  return `<button class="pmhc" data-tab="${esc(p.id)}" data-go="#pmrent"><div><div class="n">${esc(short(p.name))}</div><div class="s">${late?`<b style="color:var(--red)">${late} late</b> - `:''}${bad?`<b style="color:var(--red)">${bad} safety due</b> - `:''}${unk?unk+' safety papers to get':'Safety all in date'}</div></div><div class="r"><b>${gbp(got)}</b>of ${gbp(exp)} ${esc(pmMon(cur))}</div></button>`}).join('')}</div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pmrent],[data-pmst],[data-pmcomp],[data-pmci],[data-pmdone]');if(!t)return;e.stopPropagation();const ds=t.dataset;
+ if(ds.pmdone){pmToggle(ds.pmdone);const b=(ds.pmback||'').split('|');rebuild();if(b[0]==='rent')rentSheet(b[1],b[2],b[3]);else if(b[0]==='comp')compSheet(b[1],b[2],b[3]);return}
+ if(ds.pmrent){const[a,b,c]=ds.pmrent.split('|');return rentSheet(a,b,c)}if(ds.pmst){const[a,b]=ds.pmst.split('|');return stmtOpen(a,b)}
+ if(ds.pmcomp){const[a,b,c]=ds.pmcomp.split('|');return compSheet(a,b,c)}if(ds.pmci){const[a,b]=ds.pmci.split('|');const p=DATA.properties.find(x=>x.id===a),P=p&&pmOf(p),it=P&&P.comp_items.find(x=>x.id===b);if(it)toast(it.name+' - '+it.why)}},true);
 </script>
 <!-- Eli HQ "All hubs" button (only shows for Eli, never partners). Keep this line. -->
 <script src="../home/back.js" defer></script>
