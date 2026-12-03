@@ -761,6 +761,19 @@ h2 .cnt{font-size:12px;font-weight:600;background:var(--card);border:1px solid v
 .pmok{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--grn);background:var(--grnbg);border-radius:20px;padding:2px 8px}
 .pmhome{display:grid;gap:8px}.pmhc{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:var(--shadow);width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
 .pmhc .n{font-weight:700;font-size:15px}.pmhc .s{font-size:12.5px;color:var(--muted)}.pmhc .r{margin-left:auto;text-align:right;font-size:12px;color:var(--muted)}.pmhc .r b{display:block;font-size:17px;color:var(--grn)}
+/* Payments in (3 Dec) */
+.pin{background:linear-gradient(135deg,#1D1D1F,#3a2a2e);color:#fff;border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.pinh{display:flex;justify-content:space-between;align-items:center;gap:12px}.pin .l{font-size:13px;opacity:.85}.pin .big{font-size:32px;font-weight:800;letter-spacing:-.5px;line-height:1.15}.pin .big small{font-size:14px;font-weight:500;opacity:.75}
+.pinring{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#F07C8C calc(var(--p)*1%),rgba(255,255,255,.15) 0)}.pinring b{width:50px;height:50px;border-radius:50%;background:#2a2326;display:grid;place-items:center;font-size:14px}
+.pinbar{height:8px;border-radius:6px;background:rgba(255,255,255,.15);margin:12px 0;overflow:hidden}.pinbar i{display:block;height:100%;background:#F07C8C;border-radius:6px}
+.pintiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pintiles div{background:rgba(255,255,255,.08);border-radius:14px;padding:10px}.pintiles b{display:block;font-size:17px}.pintiles span{font-size:12px;opacity:.8}.pintiles .bad b{color:#ff9aa8}
+.pinnote{font-size:12px;opacity:.75;margin-top:10px}
+.pinl{padding:6px 12px}.pinr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;text-align:left}.pinr:last-of-type{border-bottom:0}
+button.pinr{cursor:pointer;min-height:48px}.pind{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--soft);font-weight:800;font-size:14px}
+.pinr.rec .pind{background:var(--grnbg,#dff5e7);color:var(--grn,#1f7a45)}.pinr.late .pind{background:#fde3e6;color:var(--red,#d33)}.pinr.soon .pind{background:#fff1d6;color:#b07a10}
+.pinx{flex:1;min-width:0}.pinx b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pinx small,.pinv small{display:block;font-size:12px;color:var(--muted)}.pinv{text-align:right;flex:none}.pinv b{font-size:15px}
+.pine{padding:14px 0;color:var(--muted);font-size:14px}.pinadd{width:100%;margin:8px 0 6px}
+.pins{max-height:92vh;overflow-y:auto}.pins label{display:grid;gap:4px;font-size:13px;color:var(--muted)}.pins select,.pins input[type=file]{font:16px Poppins,sans-serif;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);min-height:48px;width:100%}
 </style>
 </head>
 <body>
@@ -853,7 +866,7 @@ let DEL={};try{DEL=JSON.parse(localStorage.getItem('sesaDel')||'{}')}catch(e){}
 function saveDel(){try{localStorage.setItem('sesaDel',JSON.stringify(DEL))}catch(e){}}
 async function deriveKey(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])}
 let RAW='';
-async function load(pw){const r=await fetch('data.enc.json?t='+Date.now(),{cache:'no-store'});const e=await r.json();if(!KEY||pw)KEY=await deriveKey(pw,b64(e.salt),e.iter);if(pw)DK=pw;await loadPM();const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},KEY,b64(e.ct));RAW=new TextDecoder().decode(p);if(SHARED())await pullState();DATA=JSON.parse(RAW);norm(DATA);applyShared(DATA);try{seenInit()}catch(e){DIFF=null}render()}
+async function load(pw){const r=await fetch('data.enc.json?t='+Date.now(),{cache:'no-store'});const e=await r.json();if(!KEY||pw)KEY=await deriveKey(pw,b64(e.salt),e.iter);if(pw)DK=pw;await loadPM();if(SHARED()){await loadPayDB();syncPayDB()}const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},KEY,b64(e.ct));RAW=new TextDecoder().decode(p);if(SHARED())await pullState();DATA=JSON.parse(RAW);norm(DATA);applyShared(DATA);try{seenInit()}catch(e){DIFF=null}render()}
 function norm(d){d.properties=d.properties||[];d.top3=d.top3||[];d.watch=d.watch||[];d.properties.forEach(p=>{p.units=p.units||[];p.tasks=(p.tasks||[]).filter(t=>!DEL[t.id]);p.name=p.name||'Property'});if(d.money){const m=d.money;m.months=m.months||[];m.payments=m.payments||[];m.costs_top=m.costs_top||[];m.expected=m.expected||[];
  /* A2 26 Nov: rent that has landed but is 'not yet in books' was missing from the rent totals (hero said £3,272 while Castleford's own clock said £4,820). Count it in the totals and its month, once. */
  if(!m._pend){m._pend=0;const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];m.payments.forEach(x=>{if(!/not yet in (the )?books/i.test(x.from||'')||!(+x.amount>0))return;m._pend+=+x.amount;const k=MN[new Date((x.date||'')+'T00:00:00').getMonth()];const mo=m.months.find(y=>y.m===k)||m.months[m.months.length-1];if(mo)mo.rent=Math.round(((+mo.rent||0)+(+x.amount))*100)/100});
@@ -920,7 +933,7 @@ async function sendState(list){const tk=await sbTok();if(!tk){toast('Not saved f
  const r=await fetch(SB+'/rest/v1/hub_state?on_conflict=business_id,item_id',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+tk,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(list.map(o=>Object.assign({business_id:'sesa',updated_by_email:USER&&USER.email||null},o)))}).catch(()=>null);
  if(!r||!r.ok){toast('Could not save for everyone - check your connection');return false}return true}
 function pushState(id,patch){if(!SHARED())return;sendState([Object.assign({item_id:id},patch)]).then(ok=>{if(ok)pullState()})}
-async function livePull(){if(!SHARED()||!RAW||document.hidden)return;const ch=await pullState();if(!ch)return;const sh=document.getElementById('shade');if(sh&&!sh.classList.contains('hidden'))return;
+async function livePull(){if(!SHARED()||!RAW||document.hidden)return;loadPayDB().then(syncPayDB);const ch=await pullState();if(!ch)return;const sh=document.getElementById('shade');if(sh&&!sh.classList.contains('hidden'))return;
  rebuild()}
 setInterval(livePull,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)livePull()});
 async function unwrap(pw){try{const r=await fetch('keys.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const j=await r.json();
@@ -1289,7 +1302,7 @@ function runway(d){const m=d.money;if(!m)return '';const ev=runEvents(d);if(!ev.
   ${stairs(start,ev)}<div class="rwlist"><div class="rw now"><div class="rwd"><span>Now</span><b>${t0d()}</b><span>${new Date().toLocaleDateString('en-GB',{month:'short'})}</span></div><i class="rwdot">£</i><div class="rwt"><b>In the bank</b><span>${rc&&rc.v!=null?'Roughly, after recent spending':'Last bank sync'}</span></div><div class="rwv"><b>${gbp(start)}</b></div></div>${rows}</div>
   <div class="rwf">From the notes in your emails. Bills without a date aren't shown.</div></div>`}
 function t0d(){return new Date().getDate()}
-function money(m){let h='';const max=Math.max(...m.months.map(x=>Math.max(x.rent||0,x.costs||0)),1);
+function money(m){let h=payIn();const max=Math.max(...m.months.map(x=>Math.max(x.rent||0,x.costs||0)),1);
  h+=`<div class="mhero"><div class="l">Rent received since Sep</div><div class="big" data-count="${Number(m.rent_total)||0}">${gbp(m.rent_total)}</div>${m._pend?`<div class="pendn">incl. ${gbp(m._pend)} just paid - not in the books yet</div>`:''}
  ${(()=>{/* A2 22 Nov: one-glance 'is rent paying for it yet?' meter */const r=+m.rent_total||0,c=+m.costs_total||0;if(!c)return '';const pc=Math.min(100,Math.round(r/c*100)),gap=c-r;
   return `<div class="cover"><div class="ct"><span>${pc>=100?'🎉 Rent now covers all costs':`Rent has paid back <b>${pc}%</b> of costs`}</span><em>${pc>=100?'+'+gbp(r-c):gbp(gap)+' to go'}</em></div><div class="cb" role="img" aria-label="Rent ${gbp(r)} of costs ${gbp(c)}"><i data-w="${pc}" style="width:0"></i>${[25,50,75].map(x=>`<s style="left:${x}%"></s>`).join('')}<span class="cf">${pc>=100?'🏁':'🏠'}</span></div><div class="cl2"><span>${gbp(r)} rent in</span><span>${gbp(c)} spent</span></div></div>`})()}
@@ -1620,6 +1633,81 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-pmrent],[d
  if(ds.pmdone){pmToggle(ds.pmdone);const b=(ds.pmback||'').split('|');rebuild();if(b[0]==='rent')rentSheet(b[1],b[2],b[3]);else if(b[0]==='comp')compSheet(b[1],b[2],b[3]);return}
  if(ds.pmrent){const[a,b,c]=ds.pmrent.split('|');return rentSheet(a,b,c)}if(ds.pmst){const[a,b]=ds.pmst.split('|');return stmtOpen(a,b)}
  if(ds.pmcomp){const[a,b,c]=ds.pmcomp.split('|');return compSheet(a,b,c)}if(ds.pmci){const[a,b]=ds.pmci.split('|');const p=DATA.properties.find(x=>x.id===a),P=p&&pmOf(p),it=P&&P.comp_items.find(x=>x.id===b);if(it)toast(it.name+' - '+it.why)}},true);
+/* Payments in + statements (3 Dec): database tables property_payments and property_statements (Supabase eli-hub, business_id 'sesa').
+   Rent is paid a MONTH IN ADVANCE: a payment due on 4 Dec covers 4 Dec to 3 Jan. The property manager's ledger and due lines (pm.enc.json)
+   are copied into property_payments by any email-logged-in viewer (refs pm:<prop>:<ledger id> and due:<prop>:<unit>:<date>). */
+let PAYDB=[],STMTS=[],PSYNC=0;
+const PIN_D=s=>s?new Date(String(s).slice(0,10)+'T12:00:00'):null;
+const PIN_F=d=>d?d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'-';
+function pinCover(s){/* advance rent: covers due date up to the day before the same date next month */const d=PIN_D(s);if(!d)return '';const e=new Date(d);e.setMonth(e.getMonth()+1);e.setDate(e.getDate()-1);return PIN_F(d)+' - '+PIN_F(e)}
+function pinUnit(P,u){const x=(P&&P.units||[]).find(y=>y.id===u);return x?x.name+(x.tenant?' - '+first(x.tenant):''):(u||'Whole property')}
+function pinRows(){/* one merged list: PM ledger (received) + PM due lines (expected / late / covered) + manual DB rows */
+ const out=[],td=new Date().toISOString().slice(0,10);if(PM&&PM.props)Object.entries(PM.props).forEach(([pid,P])=>{
+  (P.ledger||[]).forEach(l=>out.push({ref:`pm:${pid}:${l.id}`,prop:pid,unit:l.unit,status:'received',amount:+l.amount||0,fee:l.fee||null,received_on:l.date,due_on:null,period:l.period||l.month,payer:l.from||pinUnit(P,l.unit),source:l.src||'',source2:l.src2||'',verified:!!l.ok,category:'rent'}));
+  (P.due||[]).forEach(d=>{const paid=(P.ledger||[]).filter(l=>l.unit===d.unit&&l.month===d.month).reduce((a,l)=>a+(+l.amount||0),0),dueM=(P.due||[]).filter(x=>x.unit===d.unit&&x.month===d.month).reduce((a,x)=>a+(+x.amount||0),0);
+   const st=paid>=dueM-0.5&&paid>0?'covered':(DONE[`rent:${pid}:${d.unit}:${d.month}`]?'covered':(d.date<td?'late':'expected'));
+   out.push({ref:`due:${pid}:${d.unit}:${d.date}`,prop:pid,unit:d.unit,status:st,amount:+d.amount||0,received_on:null,due_on:d.date,period:pinCover(d.date),payer:pinUnit(P,d.unit),source:'rent schedule',verified:false,category:'rent',notes:d.note||null})})});
+ PAYDB.filter(r=>!/^(pm|due):/.test(r.ref||'')).forEach(r=>out.push(Object.assign({manual:true},r)));return out}
+async function loadPayDB(){if(!SHARED())return;const tk=await sbTok();if(!tk)return;const h={apikey:SBK,Authorization:'Bearer '+tk};
+ try{const[a,b]=await Promise.all([fetch(SB+'/rest/v1/property_payments?business_id=eq.sesa&select=*&order=created_at.desc&limit=1000',{headers:h,cache:'no-store'}),fetch(SB+'/rest/v1/property_statements?business_id=eq.sesa&select=*&order=period_end.desc.nullslast,created_at.desc&limit=300',{headers:h,cache:'no-store'})]);
+  if(a.ok)PAYDB=await a.json();if(b.ok)STMTS=await b.json()}catch(e){}}
+async function syncPayDB(){/* copy the property manager's records into the database, at most every 10 minutes */
+ if(!SHARED()||!PM||Date.now()-PSYNC<6e5)return;PSYNC=Date.now();const tk=await sbTok();if(!tk)return;
+ const rows=pinRows().filter(r=>!r.manual).map(r=>({business_id:'sesa',ref:r.ref,prop:r.prop,unit:r.unit||null,direction:'in',category:'rent',payer:r.payer||null,amount:r.amount,fee:r.fee||null,received_on:r.received_on,due_on:r.due_on,period:r.period||null,status:r.status,source:r.source||null,source2:r.source2||null,verified:!!r.verified,notes:r.notes||null,updated_at:new Date().toISOString()}));
+ if(!rows.length)return;try{await fetch(SB+'/rest/v1/property_payments?on_conflict=business_id,ref',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+tk,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)})}catch(e){}}
+function pinProp(id){const p=(DATA.properties||[]).find(x=>x.id===id);return p?short(p.name):id}
+function payIn(){const rows=pinRows(),td=new Date().toISOString().slice(0,10),now=new Date(),ym=td.slice(0,7),in30=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+ if(!rows.length&&!SHARED())return '';
+ const rec=rows.filter(r=>['received','partial'].includes(r.status)).sort((a,b)=>String(b.received_on).localeCompare(String(a.received_on)));
+ const late=rows.filter(r=>r.status==='late').sort((a,b)=>a.due_on.localeCompare(b.due_on)),soon=rows.filter(r=>r.status==='expected'&&r.due_on&&r.due_on<=in30).sort((a,b)=>a.due_on.localeCompare(b.due_on));
+ const gotM=rec.filter(r=>String(r.received_on).slice(0,7)===ym).reduce((a,r)=>a+(+r.amount||0),0),dueM=rows.filter(r=>r.due_on&&r.due_on.slice(0,7)===ym).reduce((a,r)=>a+(+r.amount||0),0);
+ const lateT=late.reduce((a,r)=>a+r.amount,0),soonT=soon.reduce((a,r)=>a+r.amount,0),pc=dueM?Math.min(100,Math.round(gotM/dueM*100)):0,mon=now.toLocaleDateString('en-GB',{month:'long'});
+ const line=(r,k)=>{const days=r.due_on?Math.round((PIN_D(r.due_on)-PIN_D(td))/864e5):null;
+  return `<div class="pinr ${k}"><span class="pind">${k==='rec'?ic('check',14,2.8):k==='late'?'!':ic('cal',14,2.4)}</span><span class="pinx"><b>${esc(r.payer||'Payment')}</b><small>${esc(pinProp(r.prop))}${r.period?' - covers '+esc(r.period):''}${k==='rec'&&r.source?' - '+esc(r.source)+(r.source2?' + '+esc(r.source2):''):''}</small></span><span class="pinv"><b>${gbp(r.amount,2)}</b><small>${k==='rec'?esc(PIN_F(PIN_D(r.received_on)))+(r.verified?' - checked':''):k==='late'?(-days)+' day'+(days===-1?'':'s')+' late':days===0?'due today':'due '+esc(PIN_F(PIN_D(r.due_on)))}</small></span></div>`};
+ let h=`<div class="pin" id="payin"><div class="pinh"><div><div class="l">Money in - ${esc(mon)}</div><div class="big">${gbp(gotM,2)}<small> vs ${gbp(dueM,2)} rent due</small></div></div><div class="pinring" style="--p:${pc}"><b>${pc}%</b></div></div>
+ <div class="pinbar"><i style="width:${pc}%"></i></div>
+ <div class="pintiles"><div><b>${gbp(soonT)}</b><span>Due next 30 days</span></div><div class="${lateT?'bad':''}"><b>${gbp(lateT)}</b><span>${late.length} late</span></div><div><b>${rec.length}</b><span>Payments logged</span></div></div>
+ <div class="pinnote">Rent is paid a month in advance - each payment covers the month starting on its due date.</div></div>`;
+ if(late.length)h+=`<h2>Late <span class="cnt">${late.length}</span></h2><div class="card pinl">${late.map(r=>line(r,'late')).join('')}</div>`;
+ h+=`<h2>Coming in next 30 days</h2><div class="card pinl">${soon.length?soon.map(r=>line(r,'soon')).join(''):'<div class="pine">Nothing due in the next 30 days.</div>'}</div>`;
+ h+=`<h2>Payments received</h2><div class="card pinl">${rec.length?rec.slice(0,12).map(r=>line(r,'rec')).join(''):'<div class="pine">No payments logged yet.</div>'}${SHARED()?`<button class="btn ghost pinadd" data-pin="pay">+ Add a payment</button>`:''}</div>`;
+ h+=`<h2>Statements</h2><div class="card pinl">${STMTS.length?STMTS.slice(0,20).map(s=>`<button class="pinr stm" data-pin="open" data-id="${esc(s.id)}"><span class="pind">${ic('doc',14,2.4)}</span><span class="pinx"><b>${esc(s.source||s.kind)} statement</b><small>${esc(pinProp(s.prop))}${s.unit?' - '+esc(s.unit):''} - ${esc(s.period_start?PIN_F(PIN_D(s.period_start))+' to ':'')}${esc(PIN_F(PIN_D(s.period_end)))}</small></span><span class="pinv">${s.money_in!=null?`<b>${gbp(s.money_in,2)}</b><small>in${s.fees?', fees '+gbp(s.fees,2):''}</small>`:`<small>${esc(s.status)}</small>`}</span></button>`).join(''):`<div class="pine">${SHARED()?'No statements saved yet - upload agent, bank or rent statements here.':'Log in with your email to see and upload statements.'}</div>`}
+ ${SHARED()?`<button class="btn ghost pinadd" data-pin="stmt">+ Upload a statement</button>`:''}</div>`;
+ return h}
+function pinSel(id,opts,v){return `<select id="${id}">${opts.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`}
+function pinPropOpts(){return (DATA.properties||[]).map(p=>[p.id,short(p.name)])}
+function pinUnitOpts(pid){const P=PM&&PM.props&&PM.props[pid];return [['','Whole property'],...((P&&P.units)||[]).map(u=>[u.id,u.name+(u.tenant?' - '+first(u.tenant):'')])]}
+function pinSheet(kind){const sh=document.getElementById('shade'),pid=(DATA.properties[0]||{}).id,td=new Date().toISOString().slice(0,10);
+ const pay=kind==='pay';sh.innerHTML=`<div class="sheet pins" role="dialog" aria-label="${pay?'Add a payment':'Upload a statement'}"><div class="grab"></div><h3>${pay?'Add a payment':'Upload a statement'}</h3><div class="sub">${pay?'Money that came in. Everyone on the hub will see it.':'PDF or photo. Saved privately for the Sesa team.'}</div>
+ <div class="other"><label>Property${pinSel('pi_p',pinPropOpts(),pid)}</label><label>Flat${pinSel('pi_u',pinUnitOpts(pid),'')}</label>
+ ${pay?`<label>Type${pinSel('pi_c',[['rent','Rent'],['deposit','Deposit'],['airbnb','Airbnb'],['utility_recharge','Bills recharge'],['agent_payout','Agent payout'],['refund','Refund'],['other','Other']],'rent')}</label>
+ <input id="pi_from" maxlength="120" placeholder="Who paid (e.g. tenant or agent)"><input id="pi_a" type="number" step="0.01" inputmode="decimal" placeholder="Amount £"><label>Date received<input id="pi_d" type="date" value="${td}"></label>
+ <label>Rent due date it covers (optional)<input id="pi_due" type="date"></label><input id="pi_src" maxlength="80" placeholder="Where you saw it (e.g. Wise, agent statement)">`
+ :`<label>Type${pinSel('pi_k',[['agent','Letting agent'],['rent','Rent statement'],['bank','Bank'],['utility','Utility'],['mortgage','Mortgage'],['loan','Loan'],['service_charge','Service charge'],['other','Other']],'agent')}</label>
+ <input id="pi_src" maxlength="80" placeholder="From (e.g. Tiger Lettings, Wise)"><label>Period from<input id="pi_ps" type="date"></label><label>Period to<input id="pi_pe" type="date" value="${td}"></label>
+ <input id="pi_in" type="number" step="0.01" inputmode="decimal" placeholder="Money in £ (optional)"><input id="pi_fee" type="number" step="0.01" inputmode="decimal" placeholder="Fees £ (optional)"><input id="pi_f" type="file" accept="application/pdf,image/*">`}
+ <textarea id="pi_n" rows="2" maxlength="1000" placeholder="Notes (optional)"></textarea>
+ <button class="btn" data-pin="${pay?'savepay':'savestmt'}">${pay?'Save payment':'Upload statement'}</button><button class="btn ghost" data-closesh="1">Cancel</button></div></div>`;
+ sh.classList.remove('hidden');document.getElementById('pi_p').addEventListener('change',e=>{document.getElementById('pi_u').outerHTML=pinSel('pi_u',pinUnitOpts(e.target.value),'')})}
+const pinV=id=>{const e=document.getElementById(id);return e?e.value.trim():''},pinN=id=>{const v=pinV(id);return v===''?null:+v};
+async function pinPost(table,row){const tk=await sbTok();if(!tk){toast('Please log in again');return false}
+ const r=await fetch(SB+'/rest/v1/'+table,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+tk,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(Object.assign({business_id:'sesa'},row))}).catch(()=>null);
+ if(!r||!r.ok){toast('Could not save - check your connection');return false}return true}
+async function pinSavePay(b){const a=pinN('pi_a');if(!a||a<=0)return toast('Add the amount');b.disabled=true;const due=pinV('pi_due')||null;
+ const ok=await pinPost('property_payments',{prop:pinV('pi_p'),unit:pinV('pi_u')||null,category:pinV('pi_c'),payer:pinV('pi_from')||null,amount:a,received_on:pinV('pi_d')||null,due_on:due,period:due?pinCover(due):null,status:'received',source:pinV('pi_src')||'added on hub',notes:pinV('pi_n')||null,ref:'man:'+newId(),added_by_name:myName(),added_by_email:USER&&USER.email});
+ b.disabled=false;if(!ok)return;await loadPayDB();closeSheet();rebuild();toast('Payment saved for everyone')}
+async function pinSaveStmt(b){const f=document.getElementById('pi_f').files[0],pe=pinV('pi_pe');if(!f&&!pinN('pi_in'))return toast('Add the file or the money in');b.disabled=true;
+ let path=null;if(f){if(f.size>25*1048576){b.disabled=false;return toast('File is over 25 MB')}const tk=await sbTok();
+  path=`sesa/${pinV('pi_p')}/${pinV('pi_u')||'b'}/statement/${Date.now()}-${f.name.replace(/[^\w.\-]+/g,'_').slice(-80)}`;
+  const r=await fetch(SB+'/storage/v1/object/property-docs/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+tk,'Content-Type':f.type||'application/octet-stream','x-upsert':'false'},body:f}).catch(()=>null);
+  if(!r||!r.ok){b.disabled=false;return toast('Upload failed - try again')}}
+ const ok=await pinPost('property_statements',{prop:pinV('pi_p'),unit:pinV('pi_u')||null,kind:pinV('pi_k'),source:pinV('pi_src')||null,period_start:pinV('pi_ps')||null,period_end:pe||null,money_in:pinN('pi_in'),fees:pinN('pi_fee'),file_path:path,file_name:f?f.name:null,notes:pinV('pi_n')||null,added_by_name:myName(),added_by_email:USER&&USER.email});
+ b.disabled=false;if(!ok)return;await loadPayDB();closeSheet();rebuild();toast('Statement saved')}
+async function pinOpen(id){const s=STMTS.find(x=>x.id===id);if(!s)return;if(!s.file_path)return toast(s.notes||'No file attached to this one');const tk=await sbTok();const w=window.open('','_blank');
+ const r=await fetch(SB+'/storage/v1/object/sign/property-docs/'+s.file_path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})}).then(x=>x.json()).catch(()=>null);
+ if(r&&r.signedURL){const u=SB+'/storage/v1'+r.signedURL;if(w)w.location=u;else location.href=u}else{if(w)w.close();toast('Could not open the file')}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pin]');if(!t)return;e.stopPropagation();const k=t.dataset.pin;
+ if(k==='pay'||k==='stmt'){if(!SHARED())return needEmail();pinSheet(k)}else if(k==='savepay')pinSavePay(t);else if(k==='savestmt')pinSaveStmt(t);else if(k==='open')pinOpen(t.dataset.id)},true);
 </script>
 <!-- Eli HQ "All hubs" button (only shows for Eli, never partners). Keep this line. -->
 <script src="../home/back.js" defer></script>
