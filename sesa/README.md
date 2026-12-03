@@ -49,3 +49,4 @@ The Nudge button opens Claude (claude.ai/new?q=...) with a one-line prompt to se
 - Ticks on the page: hub_state ids `rent:<prop>:<unit>:<yyyy-mm>` (rent marked done for that month) and `comp:<prop>:<item>:<unit|b>` (certificate renewed / checked that day). The task folds them into pm.json.
 - Rent statements open in a new tab with Print / save PDF. Only rent already due is counted.
 - To add a property: add a `props` entry keyed by the property's id in data.json.
+- Receipts (3 Dec): `python3 receipt.py /tmp/pm.json <prop id> <ledger id> out.pdf` makes a rent receipt with the account so far. The Property Manager task emails it to the tenant (units[].email) after each payment checked twice, cc `receipts_cc`, and records `receipt` (date sent) on the ledger line so nobody gets two.
