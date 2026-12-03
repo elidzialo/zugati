@@ -774,6 +774,50 @@ button.pinr{cursor:pointer;min-height:48px}.pind{width:28px;height:28px;border-r
 .pinx{flex:1;min-width:0}.pinx b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pinx small,.pinv small{display:block;font-size:12px;color:var(--muted)}.pinv{text-align:right;flex:none}.pinv b{font-size:15px}
 .pine{padding:14px 0;color:var(--muted);font-size:14px}.pinadd{width:100%;margin:8px 0 6px}
 .pins{max-height:92vh;overflow-y:auto}.pins label{display:grid;gap:4px;font-size:13px;color:var(--muted)}.pins select,.pins input[type=file]{font:16px Poppins,sans-serif;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);min-height:48px;width:100%}
+/* App layout (3 Dec) */
+.xapp{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;max-width:none;padding:0;margin:0}
+.xside{position:sticky;top:0;height:100vh;background:#1D1D1F;color:#e9e7e3;display:flex;flex-direction:column;padding:18px 12px;overflow-y:auto;z-index:30}
+.xlogo{display:flex;align-items:baseline;gap:8px;padding:4px 10px 18px}.xlogo b{font-size:22px;letter-spacing:3px;color:#fff}.xlogo b i{color:#F07C8C;font-style:normal}.xlogo small{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;opacity:.6}
+.xclose{display:none;margin-left:auto;background:none;border:0;color:#fff;cursor:pointer}
+.xnav{display:grid;gap:2px;flex:1;align-content:start}.xg{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;opacity:.5;padding:14px 12px 6px}
+.xm{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:inherit;font:500 14px Poppins,sans-serif;padding:10px 12px;border-radius:10px;cursor:pointer;text-align:left;min-height:42px}
+.xm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xm:hover{background:rgba(255,255,255,.07)}.xm.on{background:#F07C8C;color:#1D1D1F;font-weight:600}
+.xm b{font-size:11px;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 6px;background:rgba(255,255,255,.14)}.xm b.r{background:#e5484d;color:#fff}.xm b.a{background:#e3a32e;color:#1D1D1F}.xm.on b{background:rgba(0,0,0,.15);color:inherit}
+.xuser{display:flex;align-items:center;gap:10px;padding:12px 8px 0;border-top:1px solid rgba(255,255,255,.1);margin-top:12px;font-size:12px}.xuser small{display:block;opacity:.6;font-size:11px}.xuser>span:nth-child(2){flex:1;min-width:0}
+.xav{width:32px;height:32px;border-radius:50%;background:#F07C8C;color:#1D1D1F;display:grid;place-items:center;font-weight:700;flex:none}.xlo{background:none;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;padding:5px 8px;font:12px Poppins,sans-serif;cursor:pointer}
+.xmain{min-width:0;background:var(--bg)}.xtop{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:16px 28px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.xtt{flex:1;min-width:0}.xtt h1{font-size:22px;margin:0;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xtt small{color:var(--muted);font-size:13px}
+.xburger{display:none;background:none;border:0;color:var(--ink);cursor:pointer;padding:6px;margin-left:-6px}
+.xbody{padding:22px 28px 60px;max-width:1180px}
+.xbtn{display:inline-flex;align-items:center;gap:6px;background:#1D1D1F;color:#fff;border:0;border-radius:10px;padding:9px 14px;font:600 14px Poppins,sans-serif;cursor:pointer;min-height:40px;white-space:nowrap}.xbtn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}.xbtn.sm{min-height:34px;padding:6px 10px;font-size:13px}
+@media (prefers-color-scheme:dark){.xbtn:not(.ghost){background:#F07C8C;color:#1D1D1F}}
+.xkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.xk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:grid;gap:2px;border-top:3px solid var(--line)}
+.xk.g{border-top-color:var(--grn,#2f9a63)}.xk.r{border-top-color:#e5484d}.xk.a{border-top-color:#e3a32e}.xk:not([data-tab]){cursor:default}
+.xkl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}.xk b{font-size:24px;letter-spacing:-.4px}.xk small{font-size:12px;color:var(--muted)}.xk.r b{color:#e5484d}
+.xgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:16px}
+.xp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}.xgrid .xp{margin-bottom:0}
+.xph{display:flex;align-items:center;gap:8px;margin-bottom:8px}.xph h3{font-size:15px;margin:0}.xc{font-size:12px;background:var(--soft);border-radius:10px;padding:1px 8px;color:var(--muted)}
+.xa{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.xa:first-of-type{border-top:0}
+.xai{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--soft)}.xa.xr .xai{background:#fde3e6;color:#d23b4a}.xa.xw .xai{background:#fff1d6;color:#a8740c}.xa.xi .xai{background:#e4ecff;color:#3d63c9}
+.xat{flex:1;min-width:0}.xat b{display:block;font-size:14px;font-weight:600}.xat small{color:var(--muted);font-size:12px}
+.xa .xbtn{background:var(--soft);color:var(--ink);border:1px solid var(--line);min-height:34px;padding:6px 12px;font-size:13px}
+.xempty{color:var(--muted);font-size:14px;padding:10px 0}.xmore{color:var(--muted);font-size:13px;padding:8px 0}
+ol.xprio{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px}ul.xwatch{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.xtw{overflow-x:auto}.xt{width:100%;border-collapse:collapse;font-size:14px}.xt th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.xt td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}.xt td small{display:block;color:var(--muted);font-size:12px}.xt tr[data-tab]{cursor:pointer}.xt tr[data-tab]:hover td{background:var(--soft)}.xt tbody tr:last-child td{border-bottom:0}.xarr{color:var(--muted);width:20px}
+.xb{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px}.xb.r{background:#fde3e6;color:#c2303f}.xb.g{background:#dff5e7;color:#1f7a45}.xb.a{background:#fff1d6;color:#9a6a08}
+.xbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}.xnote{color:var(--muted);font-size:13px}
+.xsub{display:flex;gap:8px;overflow-x:auto;margin-bottom:6px}.xchip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;font:500 13px Poppins,sans-serif;cursor:pointer;white-space:nowrap}
+.xprop .pban,.xprop #wx,.xprop #jmix,.xprop .tmix{display:none}
+.xa{background:none}
+.xkan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.xcol{margin:0}.xo{border:1px solid var(--line);border-left:3px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;display:grid;gap:2px;font-size:13px}
+.xo.urgent{border-left-color:#e5484d}.xo.high{border-left-color:#e3a32e}.xo small{color:var(--muted);font-size:12px}.xo a{color:inherit}.xoa{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.xscrim{display:none}
+@media (max-width:900px){.xapp{grid-template-columns:1fr}.xside{position:fixed;left:0;top:0;bottom:0;width:272px;transform:translateX(-100%);transition:transform .22s ease;box-shadow:0 0 40px rgba(0,0,0,.3)}.xside.open{transform:none}
+ .xscrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:25;opacity:0;pointer-events:none;transition:opacity .2s}.xscrim.on{opacity:1;pointer-events:auto}
+ .xclose,.xburger{display:block}.xtop{padding:12px 16px}.xtt h1{font-size:18px}.xbody{padding:16px 16px 60px}.xgrid{grid-template-columns:1fr}.xkan{grid-template-columns:1fr}.xkpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.xk b{font-size:20px}
+ .xt th:nth-child(5),.xt td:nth-child(5){display:none}.xact .xbtn{padding:8px 10px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -866,7 +910,7 @@ let DEL={};try{DEL=JSON.parse(localStorage.getItem('sesaDel')||'{}')}catch(e){}
 function saveDel(){try{localStorage.setItem('sesaDel',JSON.stringify(DEL))}catch(e){}}
 async function deriveKey(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])}
 let RAW='';
-async function load(pw){const r=await fetch('data.enc.json?t='+Date.now(),{cache:'no-store'});const e=await r.json();if(!KEY||pw)KEY=await deriveKey(pw,b64(e.salt),e.iter);if(pw)DK=pw;await loadPM();if(SHARED()){await loadPayDB();syncPayDB()}const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},KEY,b64(e.ct));RAW=new TextDecoder().decode(p);if(SHARED())await pullState();DATA=JSON.parse(RAW);norm(DATA);applyShared(DATA);try{seenInit()}catch(e){DIFF=null}render()}
+async function load(pw){const r=await fetch('data.enc.json?t='+Date.now(),{cache:'no-store'});const e=await r.json();if(!KEY||pw)KEY=await deriveKey(pw,b64(e.salt),e.iter);if(pw)DK=pw;await loadPM();if(SHARED()){await loadX();syncPayDB()}const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},KEY,b64(e.ct));RAW=new TextDecoder().decode(p);if(SHARED())await pullState();DATA=JSON.parse(RAW);norm(DATA);applyShared(DATA);try{seenInit()}catch(e){DIFF=null}render()}
 function norm(d){d.properties=d.properties||[];d.top3=d.top3||[];d.watch=d.watch||[];d.properties.forEach(p=>{p.units=p.units||[];p.tasks=(p.tasks||[]).filter(t=>!DEL[t.id]);p.name=p.name||'Property'});if(d.money){const m=d.money;m.months=m.months||[];m.payments=m.payments||[];m.costs_top=m.costs_top||[];m.expected=m.expected||[];
  /* A2 26 Nov: rent that has landed but is 'not yet in books' was missing from the rent totals (hero said £3,272 while Castleford's own clock said £4,820). Count it in the totals and its month, once. */
  if(!m._pend){m._pend=0;const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];m.payments.forEach(x=>{if(!/not yet in (the )?books/i.test(x.from||'')||!(+x.amount>0))return;m._pend+=+x.amount;const k=MN[new Date((x.date||'')+'T00:00:00').getMonth()];const mo=m.months.find(y=>y.m===k)||m.months[m.months.length-1];if(mo)mo.rent=Math.round(((+mo.rent||0)+(+x.amount))*100)/100});
@@ -933,7 +977,7 @@ async function sendState(list){const tk=await sbTok();if(!tk){toast('Not saved f
  const r=await fetch(SB+'/rest/v1/hub_state?on_conflict=business_id,item_id',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+tk,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(list.map(o=>Object.assign({business_id:'sesa',updated_by_email:USER&&USER.email||null},o)))}).catch(()=>null);
  if(!r||!r.ok){toast('Could not save for everyone - check your connection');return false}return true}
 function pushState(id,patch){if(!SHARED())return;sendState([Object.assign({item_id:id},patch)]).then(ok=>{if(ok)pullState()})}
-async function livePull(){if(!SHARED()||!RAW||document.hidden)return;loadPayDB().then(syncPayDB);const ch=await pullState();if(!ch)return;const sh=document.getElementById('shade');if(sh&&!sh.classList.contains('hidden'))return;
+async function livePull(){if(!SHARED()||!RAW||document.hidden)return;loadX().then(syncPayDB);const ch=await pullState();if(!ch)return;const sh=document.getElementById('shade');if(sh&&!sh.classList.contains('hidden'))return;
  rebuild()}
 setInterval(livePull,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)livePull()});
 async function unwrap(pw){try{const r=await fetch('keys.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const j=await r.json();
@@ -1302,7 +1346,7 @@ function runway(d){const m=d.money;if(!m)return '';const ev=runEvents(d);if(!ev.
   ${stairs(start,ev)}<div class="rwlist"><div class="rw now"><div class="rwd"><span>Now</span><b>${t0d()}</b><span>${new Date().toLocaleDateString('en-GB',{month:'short'})}</span></div><i class="rwdot">£</i><div class="rwt"><b>In the bank</b><span>${rc&&rc.v!=null?'Roughly, after recent spending':'Last bank sync'}</span></div><div class="rwv"><b>${gbp(start)}</b></div></div>${rows}</div>
   <div class="rwf">From the notes in your emails. Bills without a date aren't shown.</div></div>`}
 function t0d(){return new Date().getDate()}
-function money(m){let h=payIn();const max=Math.max(...m.months.map(x=>Math.max(x.rent||0,x.costs||0)),1);
+function money(m){let h='';const max=Math.max(...m.months.map(x=>Math.max(x.rent||0,x.costs||0)),1);
  h+=`<div class="mhero"><div class="l">Rent received since Sep</div><div class="big" data-count="${Number(m.rent_total)||0}">${gbp(m.rent_total)}</div>${m._pend?`<div class="pendn">incl. ${gbp(m._pend)} just paid - not in the books yet</div>`:''}
  ${(()=>{/* A2 22 Nov: one-glance 'is rent paying for it yet?' meter */const r=+m.rent_total||0,c=+m.costs_total||0;if(!c)return '';const pc=Math.min(100,Math.round(r/c*100)),gap=c-r;
   return `<div class="cover"><div class="ct"><span>${pc>=100?'🎉 Rent now covers all costs':`Rent has paid back <b>${pc}%</b> of costs`}</span><em>${pc>=100?'+'+gbp(r-c):gbp(gap)+' to go'}</em></div><div class="cb" role="img" aria-label="Rent ${gbp(r)} of costs ${gbp(c)}"><i data-w="${pc}" style="width:0"></i>${[25,50,75].map(x=>`<s style="left:${x}%"></s>`).join('')}<span class="cf">${pc>=100?'🏁':'🏠'}</span></div><div class="cl2"><span>${gbp(r)} rent in</span><span>${gbp(c)} spent</span></div></div>`})()}
@@ -1485,7 +1529,7 @@ function nudgePrompt(id){const[t,pr]=findTask(id);const o=t&&person(ownerId(t));
  const q=`Send this email now from my Gmail${m&&m.email?' ('+m.email+')':''}. Send it, don't just draft it.\n\nTo: ${o.name} <${o.email}>\n${cc}Subject: Sesa nudge: ${t.title}\n\n${body}`;
  return ['https://claude.ai/new?q='+encodeURIComponent(q),o]}
 function nudge(id){const r=nudgePrompt(id)||nudgeUrl(id);if(!r)return;const w=window.open(r[0],'_blank');if(!w)location.href=r[0];toast(`Claude is ready to email ${first(r[1].name)} - tap Send`)}
-function render(){const d=DATA,o=allO();let h='';
+function renderLegacy(){const d=DATA,o=allO();let h='';
  h+=`<div class="hero"><div class="top"><div class="brand"><b>SESA<i>.</i></b><small>ESTATES HUB</small></div><div class="upd"><i></i>${esc(ago(d.updated_at))}</div></div>
  <div class="hrow"><div><div class="hi">${greet()}, ${esc(first((me()||{}).name)||'Eli')}${USER?` <button class="hout" onclick="logout()">Log out</button>`:''}</div><div class="hisub" id="hisub">${subline(o)}</div>${(()=>{try{const u=watchItems().filter(x=>x.k==='h').length;return u?`<button class="hurg" data-wh="h">${ic('bell',14,2.6)}<b>${u}</b> need${u===1?'s':''} action now</button>`:''}catch(e){return ''}})()}</div><div class="bigring" id="hring">${heroRing()}</div></div>
  <div class="stats">${(()=>{/* A2 30 Nov: the 3 hero tiles are now shortcuts with a plain one-line status - Rent in opens Money, Jobs open jumps to today's 3 things, Bank opens the next-3-weeks runway */
@@ -1638,7 +1682,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-pmrent],[d
    are copied into property_payments by any email-logged-in viewer (refs pm:<prop>:<ledger id> and due:<prop>:<unit>:<date>). */
 let PAYDB=[],STMTS=[],PSYNC=0;
 const PIN_D=s=>s?new Date(String(s).slice(0,10)+'T12:00:00'):null;
-const PIN_F=d=>d?d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'-';
+const PIN_F=d=>d?d.toLocaleDateString('en-GB',Object.assign({day:'numeric',month:'short'},Math.abs(d-new Date())>300*864e5?{year:'numeric'}:{})):'-';
 function pinCover(s){/* advance rent: covers due date up to the day before the same date next month */const d=PIN_D(s);if(!d)return '';const e=new Date(d);e.setMonth(e.getMonth()+1);e.setDate(e.getDate()-1);return PIN_F(d)+' - '+PIN_F(e)}
 function pinUnit(P,u){const x=(P&&P.units||[]).find(y=>y.id===u);return x?x.name+(x.tenant?' - '+first(x.tenant):''):(u||'Whole property')}
 function pinRows(){/* one merged list: PM ledger (received) + PM due lines (expected / late / covered) + manual DB rows */
@@ -1656,7 +1700,7 @@ async function syncPayDB(){/* copy the property manager's records into the datab
  const rows=pinRows().filter(r=>!r.manual).map(r=>({business_id:'sesa',ref:r.ref,prop:r.prop,unit:r.unit||null,direction:'in',category:'rent',payer:r.payer||null,amount:r.amount,fee:r.fee||null,received_on:r.received_on,due_on:r.due_on,period:r.period||null,status:r.status,source:r.source||null,source2:r.source2||null,verified:!!r.verified,notes:r.notes||null,updated_at:new Date().toISOString()}));
  if(!rows.length)return;try{await fetch(SB+'/rest/v1/property_payments?on_conflict=business_id,ref',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+tk,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)})}catch(e){}}
 function pinProp(id){const p=(DATA.properties||[]).find(x=>x.id===id);return p?short(p.name):id}
-function payIn(){const rows=pinRows(),td=new Date().toISOString().slice(0,10),now=new Date(),ym=td.slice(0,7),in30=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+function payIn(mode){mode=mode||'pay';const rows=pinRows(),td=new Date().toISOString().slice(0,10),now=new Date(),ym=td.slice(0,7),in30=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
  if(!rows.length&&!SHARED())return '';
  const rec=rows.filter(r=>['received','partial'].includes(r.status)).sort((a,b)=>String(b.received_on).localeCompare(String(a.received_on)));
  const late=rows.filter(r=>r.status==='late').sort((a,b)=>a.due_on.localeCompare(b.due_on)),soon=rows.filter(r=>r.status==='expected'&&r.due_on&&r.due_on<=in30).sort((a,b)=>a.due_on.localeCompare(b.due_on));
@@ -1668,11 +1712,11 @@ function payIn(){const rows=pinRows(),td=new Date().toISOString().slice(0,10),no
  <div class="pinbar"><i style="width:${pc}%"></i></div>
  <div class="pintiles"><div><b>${gbp(soonT)}</b><span>Due next 30 days</span></div><div class="${lateT?'bad':''}"><b>${gbp(lateT)}</b><span>${late.length} late</span></div><div><b>${rec.length}</b><span>Payments logged</span></div></div>
  <div class="pinnote">Rent is paid a month in advance - each payment covers the month starting on its due date.</div></div>`;
- if(late.length)h+=`<h2>Late <span class="cnt">${late.length}</span></h2><div class="card pinl">${late.map(r=>line(r,'late')).join('')}</div>`;
+ if(mode==='stmt')h='';if(mode==='pay'){if(late.length)h+=`<h2>Late <span class="cnt">${late.length}</span></h2><div class="card pinl">${late.map(r=>line(r,'late')).join('')}</div>`;
  h+=`<h2>Coming in next 30 days</h2><div class="card pinl">${soon.length?soon.map(r=>line(r,'soon')).join(''):'<div class="pine">Nothing due in the next 30 days.</div>'}</div>`;
  h+=`<h2>Payments received</h2><div class="card pinl">${rec.length?rec.slice(0,12).map(r=>line(r,'rec')).join(''):'<div class="pine">No payments logged yet.</div>'}${SHARED()?`<button class="btn ghost pinadd" data-pin="pay">+ Add a payment</button>`:''}</div>`;
- h+=`<h2>Statements</h2><div class="card pinl">${STMTS.length?STMTS.slice(0,20).map(s=>`<button class="pinr stm" data-pin="open" data-id="${esc(s.id)}"><span class="pind">${ic('doc',14,2.4)}</span><span class="pinx"><b>${esc(s.source||s.kind)} statement</b><small>${esc(pinProp(s.prop))}${s.unit?' - '+esc(s.unit):''} - ${esc(s.period_start?PIN_F(PIN_D(s.period_start))+' to ':'')}${esc(PIN_F(PIN_D(s.period_end)))}</small></span><span class="pinv">${s.money_in!=null?`<b>${gbp(s.money_in,2)}</b><small>in${s.fees?', fees '+gbp(s.fees,2):''}</small>`:`<small>${esc(s.status)}</small>`}</span></button>`).join(''):`<div class="pine">${SHARED()?'No statements saved yet - upload agent, bank or rent statements here.':'Log in with your email to see and upload statements.'}</div>`}
- ${SHARED()?`<button class="btn ghost pinadd" data-pin="stmt">+ Upload a statement</button>`:''}</div>`;
+ }if(mode==='stmt'){h+=`<h2>Statements</h2><div class="card pinl">${STMTS.length?STMTS.slice(0,20).map(s=>`<button class="pinr stm" data-pin="open" data-id="${esc(s.id)}"><span class="pind">${ic('doc',14,2.4)}</span><span class="pinx"><b>${esc(s.source||s.kind)} statement</b><small>${esc(pinProp(s.prop))}${s.unit?' - '+esc(s.unit):''} - ${esc(s.period_start?PIN_F(PIN_D(s.period_start))+' to ':'')}${esc(PIN_F(PIN_D(s.period_end)))}</small></span><span class="pinv">${s.money_in!=null?`<b>${gbp(s.money_in,2)}</b><small>in${s.fees?', fees '+gbp(s.fees,2):''}</small>`:`<small>${esc(s.status)}</small>`}</span></button>`).join(''):`<div class="pine">${SHARED()?'No statements saved yet - upload agent, bank or rent statements here.':'Log in with your email to see and upload statements.'}</div>`}
+ ${SHARED()?`<button class="btn ghost pinadd" data-pin="stmt">+ Upload a statement</button>`:''}</div>`}
  return h}
 function pinSel(id,opts,v){return `<select id="${id}">${opts.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`}
 function pinPropOpts(){return (DATA.properties||[]).map(p=>[p.id,short(p.name)])}
@@ -1708,6 +1752,122 @@ async function pinOpen(id){const s=STMTS.find(x=>x.id===id);if(!s)return;if(!s.f
  if(r&&r.signedURL){const u=SB+'/storage/v1'+r.signedURL;if(w)w.location=u;else location.href=u}else{if(w)w.close();toast('Could not open the file')}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-pin]');if(!t)return;e.stopPropagation();const k=t.dataset.pin;
  if(k==='pay'||k==='stmt'){if(!SHARED())return needEmail();pinSheet(k)}else if(k==='savepay')pinSavePay(t);else if(k==='savestmt')pinSaveStmt(t);else if(k==='open')pinOpen(t.dataset.id)},true);
+/* ===== App layout (3 Dec, Eli: "more like good software, menu on the left, super easy logic") =====
+   Left menu on desktop, slide-out menu on phones. One page per job: Dashboard, Payments, Statements, Money,
+   each property, Certificates, Orders, Jobs. Reuses the existing blocks (rent book, compliance, tasks, notes). */
+let MENU=false,DOCS=[],ORDERS=[];
+const XPAGES={home:['Dashboard','grid'],payments:['Payments in','pound'],statements:['Statements','doc'],money:['Money and costs','bank'],certs:['Certificates','check'],orders:['Orders','cart'],jobs:['Jobs','list']};
+const XI={grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11.5l2-8H6.2"/>',list:'<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+ menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',up:'<path d="M12 19V5M5 12l7-7 7 7"/>',bld2:'<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-5h6v5M8 8h2M14 8h2M8 12h2M14 12h2"/>'};
+const xic=(n,s=18)=>XI[n]?`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${XI[n]}</svg>`:ic(n,s);
+const tdISO=()=>new Date().toISOString().slice(0,10);
+function compSum(p){const P=pmOf(p);if(!P||!P.comp_items)return null;const all=compAll(p,P),c={ok:0,due:0,missing:0,unknown:0,check:0,na:0};all.forEach(r=>c[r.st]=(c[r.st]||0)+1);return{c,tot:all.length-c.na,all}}
+function rentMonth(pid){const rows=pinRows().filter(r=>!pid||r.prop===pid),ym=tdISO().slice(0,7);
+ const got=rows.filter(r=>['received','partial'].includes(r.status)&&String(r.received_on).slice(0,7)===ym).reduce((a,r)=>a+(+r.amount||0),0),due=rows.filter(r=>r.due_on&&r.due_on.slice(0,7)===ym).reduce((a,r)=>a+(+r.amount||0),0),late=rows.filter(r=>r.status==='late');
+ return{got,due,late,lateT:late.reduce((a,r)=>a+r.amount,0)}}
+function actionList(){const out=[];const td=tdISO();
+ pinRows().filter(r=>r.status==='late').forEach(r=>out.push({k:'bad',i:'pound',t:`Rent late - ${r.payer}`,s:`${pinProp(r.prop)} - ${gbp(r.amount,2)} due ${PIN_F(PIN_D(r.due_on))}`,go:'payments',b:'See payments'}));
+ (DATA.properties||[]).forEach(p=>{const s=compSum(p);if(!s)return;s.all.filter(r=>['missing','due'].includes(r.st)).forEach(r=>out.push({k:r.st==='missing'?'bad':'warn',i:'check',t:`${r.st==='missing'?'Missing':'Due soon'} - ${r.it?r.it.name:(r.name||'Certificate')}`,s:`${short(p.name)}${r.uid&&r.uid!=='b'?' - '+pinUnit(pmOf(p),r.uid):''}`,go:'certs',b:'Upload'}))});
+ ORDERS.filter(o=>o.status==='requested').forEach(o=>out.push({k:'info',i:'cart',t:`Approve order - ${o.item}`,s:`${pinProp(o.prop)}${o.est_cost?' - about '+gbp(o.est_cost,2):''} - asked by ${o.requested_by_name||'someone'}`,go:'orders',b:'Review'}));
+ (DATA.properties||[]).forEach(p=>p.tasks.filter(t=>!DONE[t.id]&&t.level==='urgent').forEach(t=>out.push({k:'warn',i:'list',t:t.title,s:short(p.name)+' - urgent job',goto:t.id,b:'Open'})));
+ const r={bad:0,warn:1,info:2};return out.sort((a,b)=>r[a.k]-r[b.k])}
+function kpi(label,val,sub,cls,go){return `<button class="xk ${cls||''}" ${go?`data-tab="${go}"`:''}><span class="xkl">${esc(label)}</span><b>${val}</b><small>${sub}</small></button>`}
+function pgDash(d){const rm=rentMonth(),m=d.money,rc=m?realCash(m):null,o=allO();let ok=0,tot=0,miss=0,chk=0,unk=0;(d.properties||[]).forEach(p=>{const s=compSum(p);if(s){ok+=s.c.ok;tot+=s.tot;miss+=s.c.missing+s.c.due;chk+=s.c.check;unk+=s.c.unknown}});
+ const acts=actionList(),mon=new Date().toLocaleDateString('en-GB',{month:'long'});
+ let h=`<div class="xkpis">${kpi('Rent in - '+mon,gbp(rm.got),rm.due?`of ${gbp(rm.due)} due`:'nothing due yet','g','payments')}${kpi('Late rent',gbp(rm.lateT),rm.late.length?rm.late.length+' payment'+(rm.late.length>1?'s':''):'all on time',rm.late.length?'r':'','payments')}
+ ${kpi('Bank',m?(rc&&rc.v!=null?'~'+gbp(rc.v):gbp(m.bank_balance)):'-',m?'Sesa account':'no feed','','money')}${kpi('Open jobs',String(o),'across all properties','','jobs')}${kpi('Certificates',tot?`${ok}/${tot}`:'-',miss?miss+' need action':chk?chk+' waiting for check':unk?unk+' need proof':'all in date',miss?'a':'','certs')}</div>`;
+ h+=`<div class="xgrid"><section class="xp"><div class="xph"><h3>Needs action</h3><span class="xc">${acts.length}</span></div>${acts.length?acts.slice(0,12).map(a=>`<div class="xa ${({bad:'xr',warn:'xw',info:'xi'})[a.k]}"><span class="xai">${xic(a.i,16)}</span><span class="xat"><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span><button class="xbtn" ${a.goto?`data-goto="${esc(a.goto)}"`:`data-tab="${a.go}"`}>${esc(a.b)}</button></div>`).join('')+(acts.length>12?`<div class="xmore">+${acts.length-12} more</div>`:''):'<div class="xempty">Nothing needs action. All good.</div>'}</section>
+ <section class="xp"><div class="xph"><h3>Top priorities</h3></div>${(d.top3||[]).length?`<ol class="xprio">${d.top3.map(t=>`<li>${esc(typeof t==='string'?t:(t.title||t.text||''))}</li>`).join('')}</ol>`:'<div class="xempty">No priorities set.</div>'}
+ ${(d.watch||[]).length?`<div class="xph" style="margin-top:14px"><h3>Watch out</h3></div><ul class="xwatch">${d.watch.slice(0,5).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</section></div>`;
+ h+=`<section class="xp"><div class="xph"><h3>Properties</h3></div><div class="xtw"><table class="xt"><thead><tr><th>Property</th><th>Rent this month</th><th>Late</th><th>Certificates</th><th>Open jobs</th><th></th></tr></thead><tbody>${d.properties.map(p=>{const r=rentMonth(p.id),s=compSum(p);
+  return `<tr data-tab="${esc(p.id)}"><td><b>${esc(short(p.name))}</b><small>${esc(p.area||'')}</small></td><td>${r.due?`${gbp(r.got)} <small>of ${gbp(r.due)}</small>`:'-'}</td><td>${r.late.length?`<span class="xb r">${r.late.length}</span>`:'<span class="xb g">0</span>'}</td><td>${s?`${s.c.ok}/${s.tot}${s.c.missing?` <span class="xb r">${s.c.missing} missing</span>`:''}`:'-'}</td><td>${open_(p)}</td><td class="xarr">${ic('arrow',16,2.4)}</td></tr>`}).join('')}</tbody></table></div></section>`;
+ return h}
+function pgJobs(d){const L=[['urgent','Urgent'],['high','High'],['normal','Normal']];let h=`<div class="xbar">${d.properties.map(p=>`<button class="xbtn ghost" data-addtask="${esc(p.id)}">+ Job at ${esc(short(p.name))}</button>`).join('')}</div>`;
+ L.forEach(([lv,n])=>{const ts=[];d.properties.forEach(p=>p.tasks.filter(t=>!DONE[t.id]&&lvOf(t)===lv).forEach(t=>ts.push([t,p])));
+  h+=`<section class="xp"><div class="xph"><h3>${n}</h3><span class="xc">${ts.length}</span></div>${ts.length?ts.map(x=>jobRow(x)).join(''):'<div class="xempty">None</div>'}</section>`});
+ const done=d.properties.reduce((a,p)=>a+p.tasks.filter(t=>DONE[t.id]).length,0);if(done)h+=`<div class="xmore">${done} job${done>1?'s':''} done - open a property to see them</div>`;return h}
+function pgCerts(d){let h='';
+ d.properties.forEach(p=>{const ds=DOCS.filter(x=>x.prop===p.id&&x.status!=='superseded');h+=`<h2>${esc(short(p.name))}</h2>`+(compBlock(p)||'<div class="xempty xp">No safety checklist for this property yet.</div>');
+  if(ds.length)h+=`<section class="xp"><div class="xph"><h3>Uploaded documents</h3><span class="xc">${ds.length}</span></div>${ds.map(docRow).join('')}</section>`});
+ if(!SHARED())h+=`<div class="xempty xp">Log in with your email to upload certificates.</div>`;return h}
+function docRow(x){const e=x.expires?PIN_D(x.expires):null,dd=e?Math.round((e-PIN_D(tdISO()))/864e5):null,c=dd===null?'':dd<0?'r':dd<=60?'a':'g';
+ return `<button class="pinr" data-xopen="${esc(x.id)}"><span class="pind">${ic('doc',14,2.4)}</span><span class="pinx"><b>${esc(x.title||KIND[x.kind]||x.kind)}</b><small>${esc(x.unit?pinUnit(pmOf({id:x.prop}),x.unit):'Whole building')} - ${esc(x.status==='checked'?'checked':'waiting for check')} - by ${esc(x.uploaded_by_name||'someone')}</small></span><span class="pinv">${e?`<span class="xb ${c}">${dd<0?'Expired':'Expires'} ${esc(PIN_F(e))}</span>`:''}</span></button>`}
+const KIND={gas_safety:'Gas safety (CP12)',eicr:'Electrical (EICR)',epc:'EPC',fire_risk:'Fire risk assessment',alarm_test:'Alarm test',emergency_lighting:'Emergency lighting',pat:'PAT test',legionella:'Legionella',asbestos:'Asbestos',insurance:'Insurance',licence:'Licence',tenancy_agreement:'Tenancy agreement',how_to_rent:'How to Rent / info sheet',right_to_rent:'Right to Rent',deposit_protection:'Deposit protection',inventory:'Inventory',invoice:'Invoice',quote:'Quote',photo:'Photo',other:'Other'};
+function kindOpts(pid){const P=pmOf({id:pid}),seen=new Set(),o=[];((P&&P.comp_items)||[]).forEach(it=>{seen.add(it.id);o.push([it.id,it.name])});Object.entries(KIND).forEach(([k,n])=>{if(!seen.has(k))o.push([k,n])});return o}
+/* uploaded certificates count straight away on the compliance grid (as "To check" until the property manager checks them) */
+const _compRec=compRec;compRec=function(p,P,it,uid){const r=_compRec(p,P,it,uid);r.it=r.it||it;r.uid=r.uid||uid;const ds=DOCS.filter(x=>x.prop===p.id&&x.kind===it.id&&(x.unit||'b')===uid&&x.status!=='superseded'&&x.status!=='rejected').sort((a,b)=>String(b.expires||'').localeCompare(String(a.expires||'')));
+ const x=ds[0];if(!x)return r;const ex=x.expires,cur=r.expires||'';if(r.st==='ok'&&cur>=(ex||''))return r;const dd=ex?Math.round((PIN_D(ex)-PIN_D(tdISO()))/864e5):null;
+ if(dd!==null&&dd<0)return r;r.st=x.status==='checked'?(dd!==null&&dd<=60?'due':'ok'):'check';if(ex)r.expires=ex;if(x.issued)r.last=x.issued;r.note=`Uploaded by ${x.uploaded_by_name||'someone'}${x.status==='checked'?'':' - waiting for the property manager to check it'}`;return r};
+function docSheet(){const sh=document.getElementById('shade'),pid=(DATA.properties[0]||{}).id,td=tdISO();
+ sh.innerHTML=`<div class="sheet pins" role="dialog" aria-label="Upload a certificate"><div class="grab"></div><h3>Upload a certificate</h3><div class="sub">PDF or photo. Saved privately for the Sesa team.</div><div class="other">
+ <label>Property${pinSel('pi_p',pinPropOpts(),pid)}</label><label>Flat${pinSel('pi_u',pinUnitOpts(pid),'')}</label><label>What is it${pinSel('pi_k',kindOpts(pid),'gas_safety')}</label>
+ <label>Date of the check<input id="pi_is" type="date" value="${td}"></label><label>Expires<input id="pi_ex" type="date"></label><input id="pi_f" type="file" accept="application/pdf,image/*"><textarea id="pi_n" rows="2" maxlength="1000" placeholder="Notes (optional)"></textarea>
+ <button class="btn" data-xsavedoc="1">Upload</button><button class="btn ghost" data-closesh="1">Cancel</button></div></div>`;sh.classList.remove('hidden');
+ document.getElementById('pi_p').addEventListener('change',e=>{document.getElementById('pi_u').outerHTML=pinSel('pi_u',pinUnitOpts(e.target.value),'');document.getElementById('pi_k').outerHTML=pinSel('pi_k',kindOpts(e.target.value),'gas_safety')})}
+async function upFile(f,folder){if(f.size>25*1048576){toast('File is over 25 MB');return null}const tk=await sbTok();const path=`sesa/${folder}/${Date.now()}-${f.name.replace(/[^\w.\-]+/g,'_').slice(-80)}`;
+ const r=await fetch(SB+'/storage/v1/object/property-docs/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+tk,'Content-Type':f.type||'application/octet-stream','x-upsert':'false'},body:f}).catch(()=>null);
+ if(!r||!r.ok){toast('Upload failed - try again');return null}return path}
+async function saveDoc(b){const f=document.getElementById('pi_f').files[0];if(!f)return toast('Choose the file');b.disabled=true;const p=pinV('pi_p'),u=pinV('pi_u'),k=pinV('pi_k');
+ const path=await upFile(f,`${p}/${u||'b'}/${k}`);if(!path){b.disabled=false;return}
+ const ok=await pinPost('property_docs',{prop:p,unit:u||null,kind:k,title:(kindOpts(p).find(x=>x[0]===k)||[,k])[1],file_path:path,file_name:f.name,mime:f.type,size_bytes:f.size,issued:pinV('pi_is')||null,expires:pinV('pi_ex')||null,notes:pinV('pi_n')||null,uploaded_by_name:myName(),uploaded_by_email:USER&&USER.email});
+ b.disabled=false;if(!ok)return;await loadX();closeSheet();render();toast('Certificate uploaded')}
+async function openPath(path){const tk=await sbTok();const w=window.open('','_blank');const r=await fetch(SB+'/storage/v1/object/sign/property-docs/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})}).then(x=>x.json()).catch(()=>null);
+ if(r&&r.signedURL){const u=SB+'/storage/v1'+r.signedURL;if(w)w.location=u;else location.href=u}else{if(w)w.close();toast('Could not open the file')}}
+/* Orders: requested -> approved -> ordered -> delivered */
+const OST=[['requested','Requested'],['approved','Approved'],['ordered','Ordered'],['delivered','Delivered']],ONEXT={requested:['approved','Approve'],approved:['ordered','Mark ordered'],ordered:['delivered','Mark delivered']};
+function pgOrders(){if(!SHARED())return `<div class="xempty xp">Log in with your email to see and place orders.</div>`;const ym=tdISO().slice(0,7);
+ const spent=ORDERS.filter(o=>o.status!=='cancelled'&&String(o.updated_at||o.created_at).slice(0,7)===ym).reduce((a,o)=>a+(+(o.actual_cost??o.est_cost)||0),0);
+ let h=`<div class="xbar"><span class="xnote">This month: ${gbp(spent,2)} on orders</span></div><div class="xkan">`;
+ OST.forEach(([s,n])=>{const os=ORDERS.filter(o=>o.status===s);h+=`<section class="xp xcol"><div class="xph"><h3>${n}</h3><span class="xc">${os.length}</span></div>${os.length?os.map(o=>`<div class="xo ${o.urgency}"><b>${esc(o.item)}${o.qty&&+o.qty!==1?' x'+esc(o.qty):''}</b><small>${esc(pinProp(o.prop))}${o.unit?' - '+esc(pinUnit(pmOf({id:o.prop}),o.unit)):''}${o.needed_by?' - by '+esc(PIN_F(PIN_D(o.needed_by))):''}</small>
+  <small>${o.est_cost!=null?gbp(o.actual_cost??o.est_cost,2)+' - ':''}${esc(o.requested_by_name||'')}${o.link?` - <a href="${esc(/^https?:/i.test(o.link)?o.link:'https://'+o.link)}" target="_blank" rel="noopener">link</a>`:o.supplier?' - '+esc(o.supplier):''}</small>${o.notes?`<small>${esc(o.notes)}</small>`:''}
+  <div class="xoa">${ONEXT[s]?`<button class="xbtn sm" data-xmove="${esc(o.id)}" data-to="${ONEXT[s][0]}">${ONEXT[s][1]}</button>`:''}${s!=='delivered'?`<button class="xbtn sm ghost" data-xmove="${esc(o.id)}" data-to="cancelled">Cancel</button>`:''}</div></div>`).join(''):'<div class="xempty">Nothing here</div>'}</section>`});
+ return h+`</div>`}
+function orderSheet(){const sh=document.getElementById('shade'),pid=(DATA.properties[0]||{}).id;
+ sh.innerHTML=`<div class="sheet pins" role="dialog" aria-label="Request something"><div class="grab"></div><h3>Request something</h3><div class="sub">Materials, repairs, certificates, cleaning. Eli or Eli Sinitsky approve.</div><div class="other">
+ <label>Property${pinSel('pi_p',pinPropOpts(),pid)}</label><label>Flat${pinSel('pi_u',pinUnitOpts(pid),'')}</label><input id="o_i" maxlength="140" placeholder="What is needed?"><input id="o_q" type="number" min="1" value="1" placeholder="How many">
+ <label>Type${pinSel('o_c',[['materials','Materials'],['repair','Repair'],['certificate','Certificate / test'],['cleaning','Cleaning'],['furniture','Furniture'],['utilities','Utilities'],['other','Other']],'materials')}</label>
+ <input id="o_l" maxlength="500" placeholder="Link or supplier (optional)"><input id="o_e" type="number" step="0.01" inputmode="decimal" placeholder="Rough cost £ (optional)"><label>Needed by<input id="o_d" type="date"></label>
+ <div class="lvpick">${[['urgent','Urgent'],['high','High'],['normal','Normal']].map(([k,n])=>`<button class="lvb ${k} ${k==='normal'?'on':''}" data-lvb="${k}">${n}</button>`).join('')}</div><textarea id="pi_n" rows="2" maxlength="1000" placeholder="Notes (optional)"></textarea>
+ <button class="btn" data-xsaveorder="1">Send request</button><button class="btn ghost" data-closesh="1">Cancel</button></div></div>`;sh.classList.remove('hidden');
+ document.getElementById('pi_p').addEventListener('change',e=>{document.getElementById('pi_u').outerHTML=pinSel('pi_u',pinUnitOpts(e.target.value),'')})}
+async function saveOrder(b){const it=pinV('o_i');if(!it)return toast('Say what is needed');b.disabled=true;const l=pinV('o_l'),lv=(document.querySelector('.lvb.on')||{dataset:{lvb:'normal'}}).dataset.lvb;
+ const ok=await pinPost('property_orders',{prop:pinV('pi_p'),unit:pinV('pi_u')||null,category:pinV('o_c'),item:it,qty:pinN('o_q')||1,link:/^(https?:|www\.)/i.test(l)?l:null,supplier:/^(https?:|www\.)/i.test(l)?null:(l||null),est_cost:pinN('o_e'),needed_by:pinV('o_d')||null,urgency:lv,notes:pinV('pi_n')||null,requested_by_name:myName(),requested_by_email:USER&&USER.email});
+ b.disabled=false;if(!ok)return;await loadX();closeSheet();render();toast('Request sent')}
+async function moveOrder(id,to){if(to==='cancelled'&&!confirm('Cancel this order?'))return;const tk=await sbTok();if(!tk)return;let extra={};
+ if(to==='delivered'){const v=prompt('Final cost £ (leave blank to keep the estimate)','');if(v===null)return;if(v.trim()!=='')extra.actual_cost=+v}
+ const r=await fetch(SB+'/rest/v1/property_orders?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{apikey:SBK,Authorization:'Bearer '+tk,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(Object.assign({status:to,updated_by_email:USER&&USER.email,updated_at:new Date().toISOString()},extra))}).catch(()=>null);
+ if(!r||!r.ok)return toast('Could not save');await loadX();render();toast(to==='cancelled'?'Cancelled':'Moved to '+to)}
+async function loadX(){await loadPayDB();if(!SHARED())return;const tk=await sbTok();if(!tk)return;const h={apikey:SBK,Authorization:'Bearer '+tk};
+ try{const[a,b]=await Promise.all([fetch(SB+'/rest/v1/property_docs?business_id=eq.sesa&select=*&order=created_at.desc&limit=500',{headers:h,cache:'no-store'}),fetch(SB+'/rest/v1/property_orders?business_id=eq.sesa&select=*&order=created_at.desc&limit=500',{headers:h,cache:'no-store'})]);if(a.ok)DOCS=await a.json();if(b.ok)ORDERS=await b.json()}catch(e){}}
+function pgProp(p,i){const r=rentMonth(p.id),s=compSum(p);
+ let h=`<div class="xkpis">${kpi('Rent this month',gbp(r.got),r.due?'of '+gbp(r.due)+' due':'nothing due yet','g')}${kpi('Late',String(r.late.length),r.late.length?gbp(r.lateT):'all on time',r.late.length?'r':'')}${kpi('Certificates',s?`${s.c.ok}/${s.tot}`:'-',!s?'no checklist':s.c.missing?s.c.missing+' missing':s.c.check?s.c.check+' to check':s.c.unknown?s.c.unknown+' need proof':'in date',s&&s.c.missing?'a':'')}${kpi('Open jobs',String(open_(p)),p.units.length+' unit'+(p.units.length===1?'':'s'))}</div>`;
+ h+=`<div class="xsub">${[['#pmrent','Rent'],['#pmsafe','Certificates'],['.jbar','Jobs'],['.units','Tenants']].map(([g,n])=>`<button class="xchip" data-xgo="${g}">${n}</button>`).join('')}</div>`;
+ return h+`<div class="xprop">${prop(p,i)}</div>`}
+function render(){const d=DATA;if(!d)return;const app=document.getElementById('app');app.className='xapp';document.getElementById('nav').classList.add('hidden');
+ const isP=d.properties.some(p=>p.id===TAB);if(!isP&&!XPAGES[TAB]||(TAB==='money'&&!d.money))TAB='home';const pi=d.properties.findIndex(p=>p.id===TAB),P=pi>=0?d.properties[pi]:null;
+ const acts=actionList().length,lateN=pinRows().filter(r=>r.status==='late').length,req=ORDERS.filter(o=>o.status==='requested').length,certN=(d.properties||[]).reduce((a,p)=>{const s=compSum(p);return a+(s?s.c.missing+s.c.due:0)},0);
+ const item=(id,l,icn,n,cls)=>`<button class="xm ${TAB===id?'on':''}" data-tab="${esc(id)}" ${TAB===id?'aria-current="page"':''}>${xic(icn,18)}<span>${esc(l)}</span>${n?`<b class="${cls||''}">${n}</b>`:''}</button>`;
+ const side=`<aside class="xside ${MENU?'open':''}" aria-label="Menu"><div class="xlogo"><b>SESA<i>.</i></b><small>Estates hub</small><button class="xclose" data-xmenu="0" aria-label="Close menu">${xic('x',20)}</button></div>
+  <nav class="xnav">${item('home','Dashboard','grid',acts,'r')}<div class="xg">Money</div>${item('payments','Payments in','pound',lateN,'r')}${item('statements','Statements','doc')}${d.money?item('money','Money and costs','bank'):''}
+  <div class="xg">Properties</div>${d.properties.map(p=>item(p.id,short(p.name),'bld2',open_(p))).join('')}
+  <div class="xg">Management</div>${item('certs','Certificates','check',certN,'a')}${item('orders','Orders','cart',req,'a')}${item('jobs','Jobs','list',allO())}</nav>
+  <div class="xuser"><span class="xav">${esc(initials(myName()))}</span><span><b>${esc(myName())}</b><small>${USER?esc(USER.email):'Password login'} - updated ${esc(ago(d.updated_at))}</small></span>${USER?`<button class="xlo" onclick="logout()">Log out</button>`:''}</div></aside>`;
+ const title=P?P.name:XPAGES[TAB][0],sub=P?[P.area,P.status].filter(Boolean).join(' - '):TAB==='home'?`${greet()}, ${first((me()||{}).name)||'Eli'}`:'';
+ const act=TAB==='payments'&&SHARED()?`<button class="xbtn" data-pin="pay">+ Add payment</button>`:TAB==='statements'&&SHARED()?`<button class="xbtn" data-pin="stmt">${xic('up',16)} Upload statement</button>`:TAB==='orders'&&SHARED()?`<button class="xbtn" data-xorder="1">+ Request</button>`:TAB==='certs'&&SHARED()?`<button class="xbtn" data-xdoc="1">${xic('up',16)} Upload</button>`:P?`<button class="xbtn" data-addtask="${esc(P.id)}">+ Add job</button>`:'';
+ let body='';if(P)body=pgProp(P,pi);else if(TAB==='payments')body=payIn('pay');else if(TAB==='statements')body=payIn('stmt')+d.properties.filter(p=>pmOf(p)).map(p=>`<div class="xbar"><button class="xbtn ghost" data-pmst="${esc(p.id)}|all">${ic('doc',16)} Rent statements - ${esc(short(p.name))}</button></div>`).join('');
+ else if(TAB==='money')body=money(d.money);else if(TAB==='certs')body=pgCerts(d);else if(TAB==='orders')body=pgOrders();else if(TAB==='jobs')body=pgJobs(d);else body=pgDash(d);
+ app.innerHTML=`${side}<div class="xscrim ${MENU?'on':''}" data-xmenu="0"></div><main class="xmain"><header class="xtop"><button class="xburger" data-xmenu="1" aria-label="Open menu">${xic('menu',22)}</button><div class="xtt"><h1>${esc(title)}</h1>${sub?`<small>${esc(sub)}</small>`:''}</div><div class="xact">${act}</div></header><div class="xbody">${body}</div></main>`;
+ requestAnimationFrame(()=>setTimeout(()=>{document.querySelectorAll('.bpair i').forEach(e=>e.style.height=e.dataset.h+'%');document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');document.querySelectorAll('.rca').forEach(e=>e.style.strokeDashoffset=e.dataset.off)},40))}
+setTab=function(t){TAB=t;MENU=false;render();window.scrollTo(0,0)};
+showApp=function(){document.getElementById('gate').classList.add('hidden');document.getElementById('app').classList.remove('hidden');loadX().then(()=>{if(DATA)render()})};
+navPill=function(){};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-xmenu],[data-xdoc],[data-xsavedoc],[data-xopen],[data-xorder],[data-xsaveorder],[data-xmove],[data-xgo],tr[data-tab]');if(!t)return;const ds=t.dataset;
+ if(ds.xmenu!==undefined){e.stopPropagation();MENU=ds.xmenu==='1';document.querySelector('.xside').classList.toggle('open',MENU);document.querySelector('.xscrim').classList.toggle('on',MENU);return}
+ if(t.tagName==='TR')return;e.stopPropagation();
+ if(ds.xdoc){if(!SHARED())return needEmail();return docSheet()}if(ds.xsavedoc)return saveDoc(t);if(ds.xopen){const x=DOCS.find(y=>y.id===ds.xopen);if(x&&x.file_path)openPath(x.file_path);return}
+ if(ds.xorder){if(!SHARED())return needEmail();return orderSheet()}if(ds.xsaveorder)return saveOrder(t);if(ds.xmove)return moveOrder(ds.xmove,ds.to);
+ if(ds.xgo){const g=document.querySelector(ds.xgo);if(g)g.scrollIntoView({behavior:'smooth',block:'start'});else toast('Nothing in this section yet')}},true);
 </script>
 <!-- Eli HQ "All hubs" button (only shows for Eli, never partners). Keep this line. -->
 <script src="../home/back.js" defer></script>

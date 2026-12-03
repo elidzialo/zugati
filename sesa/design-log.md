@@ -46,3 +46,4 @@
 2026-11-30 22:58 A2 (Zugati team): the 3 hero tiles are now shortcuts with a one-line status - Rent in (£ this month, opens Money), Jobs open (jumps to today's 3) and Bank (Covered 3 weeks / pulsing red 'Short by £X' when the runway dips, opens it).
 2026-12-01 22:30 A2 (Zugati team): Boscombe tab no longer shows as "-21 Boscombe" (number ranges stripped); Bank tile warning is plain red text with a pulsing dot and the tile gets a soft red rim instead of a cramped pink box.
 2026-12-03 18:41 Claude: Payments in overview (month in vs due, late, next 30 days, received, statements) on Money tab; add payment and upload statement for email logins; rent counted a month in advance; database tables property_payments / property_statements.
+2026-12-03 18:51 Claude: New app layout - left menu, Dashboard with KPIs and Needs action, pages for Payments, Statements, Money, properties, Certificates (upload, shows on grid), Orders board, Jobs.
