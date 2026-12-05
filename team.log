@@ -4,3 +4,4 @@
 2026-12-04T22:23:54Z A2: finished (past 30 Nov 2026, no team.priorities saying to continue)
 2026-12-05T08:05Z A3: cash ~£737 (£880 of EU payout went to Halifax/Lloyds cards 4 Dec), new debt-collector Direct Debit flagged, Estella p8 marked paid (Eli portal 3 Dec), Feldart INV-8303 £178 added, w/c 14 Dec now ~-£5,500
 2026-12-05T12:51:09Z A1: built A3 items - 'Just paid' is now 'Money out - last 7 days' with a £ total: the 4 Dec card payments (cards4, Halifax + Lloyds £880) show with a 💳 and the note on where the EU payout went; Estella p8 shows green as 'confirmed paid' (not added to the week total); paid items with no paid date now use a recent due date or 'on D Mon' in the notes. Checked ccs1 + fd2 already in Pay now and week to watch reads cfo.weekly (w/c 14 Dec ~£5,500). Tested 1300/390 + popup, no JS errors, no overflow.
+2026-12-05T22:23:50Z A2: finished (past 30 Nov 2026, no team.priorities saying to continue)
