@@ -97,6 +97,27 @@ label.ck{display:inline-flex;gap:6px;align-items:center;margin-right:12px;font-s
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet .in{background:var(--bg);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
 .themes{display:flex;gap:6px;margin-top:10px}.themes button{flex:1}
+
+/* 7 Dec: side menu like the Sesa hub - fixed on wide screens, a drawer on phones */
+.side{position:fixed;top:0;left:0;bottom:0;width:252px;background:var(--navy2);color:#fff;z-index:20;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 12px 14px;overflow-y:auto;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 0 40px rgba(0,0,0,.35)}
+.side.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:19;opacity:0;pointer-events:none;transition:opacity .2s}.scrim.on{opacity:1;pointer-events:auto}
+.side .sl{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 12px}.side .sl b{font-weight:800;font-size:22px;letter-spacing:-.02em}.side .sl i{color:var(--acc);font-style:normal}
+.side .sx{background:none;border:0;color:#aab0b0;cursor:pointer;min-width:40px;min-height:40px}
+.side .sg{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8d9599;margin:14px 10px 6px;font-weight:700}
+.sm{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:#d5d9d9;padding:9px 10px;border-radius:10px;font-weight:600;cursor:pointer;text-align:left;min-height:42px;font-size:14px}
+.sm:hover{background:rgba(255,255,255,.07)}.sm.on{background:var(--acc);color:#0f1111}.sm.biz.on{background:rgba(255,255,255,.13);color:#fff}.sm.biz.on b{background:var(--red)}
+.sm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sm b{background:var(--red);color:#fff;border-radius:10px;font-size:11px;padding:0 6px;line-height:18px}.sm.on b{background:#0f1111}
+.sm .d{width:10px;height:10px;border-radius:50%;flex:none}
+.side .sa{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 4px 0}
+.side .sa button{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;min-height:40px;font-weight:700;cursor:pointer;font-size:13px}
+.side .su{margin-top:auto;padding:14px 8px 0;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px;font-size:13px}
+.side .su button{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:16px;padding:4px 10px;cursor:pointer}
+.burger{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:12px;min-width:42px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-right:10px;flex:none}
+.tl{display:flex;align-items:flex-start}
+.logrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+@media(min-width:1000px){.side{transform:none;box-shadow:none}.side .sx{display:none}.scrim{display:none}body{padding-left:252px;padding-bottom:32px}.nav{display:none!important}.burger{display:none}}
 </style>
 </head>
 <body>
@@ -111,6 +132,7 @@ label.ck{display:inline-flex;gap:6px;align-items:center;margin-right:12px;font-s
 </div>
 <div id="app" class="hidden"></div>
 <nav id="nav" class="nav hidden"></nav>
+<aside id="side" class="side hidden" aria-label="Menu"></aside><div id="scrim" class="scrim" onclick="sideOpen(0)"></div>
 <div id="toast" class="toast"></div>
 <script>
 const SB=supabase.createClient('https://kddhkuwnkkjcnbjegsmc.supabase.co','sb_publishable_zASd1ua4ZuknbOatR4MnTA_nVwqRZlR',{auth:{persistSession:true,autoRefreshToken:true}});
@@ -122,7 +144,7 @@ const gbp2=n=>n==null?'-':'£'+Number(n).toLocaleString('en-GB',{minimumFraction
 const dShort=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
 const ago=t=>{const m=Math.round((Date.now()-new Date(t))/60000);if(m<2)return 'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<48)return h+'h ago';return Math.round(h/24)+' days ago'};
 const ini=n=>String(n||'?').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
-const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',jobs:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',pound:'<path d="M17 20H7c2-2 2-5 1-8h7M6 12h9M16 7a4 4 0 0 0-7 1"/>',act:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',admin:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>',tick:'<path d="M5 12l5 5 9-10"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'};
+const IC={menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',bld:'<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M2 21h20"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',note:'<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4M8 9h8M8 13h5"/>',home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',jobs:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',pound:'<path d="M17 20H7c2-2 2-5 1-8h7M6 12h9M16 7a4 4 0 0 0-7 1"/>',act:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',admin:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>',tick:'<path d="M5 12l5 5 9-10"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'};
 const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 let ME=null,BIZ=[],CUR=null,TAB='home',PROP=null,D={},PEOPLE=[],OPEN={},JOBF='mine';
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -130,7 +152,7 @@ function confetti(){const c=['#ff9900','#067d62','#146eb4','#007185','#cc0c39'];
 
 async function boot(){
   const {data:{session}}=await SB.auth.getSession();
-  if(!session){$('gate').classList.remove('hidden');$('app').classList.add('hidden');$('nav').classList.add('hidden');return}
+  if(!session){$('side')&&$('side').classList.add('hidden');$('gate').classList.remove('hidden');$('app').classList.add('hidden');$('nav').classList.add('hidden');return}
   $('gate').classList.add('hidden');$('app').classList.remove('hidden');$('nav').classList.remove('hidden');
   await loadAll();
   if(!BIZ.length){$('app').innerHTML=`<div class="wrap"><div class="card" style="margin-top:20vh"><h2>Nearly there</h2><p>You are logged in, but Eli hasn't given you access to a business yet.</p><button class="btn ghost" onclick="logout()">Log out</button></div></div>`;$('nav').classList.add('hidden');return}
@@ -167,7 +189,7 @@ function render(){
   const b=BIZ.find(x=>x.id===CUR),s=D.sum.find(x=>x.business_id===CUR)||{};
   const ts=bizTasks(CUR),open=openN(ts),done=ts.length-open;
   const h=new Date().getHours(),greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
-  let x=`<header class="hero"><div class="wrap"><div class="top"><div><div class="logo">eli<i>hub</i></div><div class="sub">${esc(b?.name||'')}</div></div><div class="tr"><button class="thm" title="Light or dark" onclick="flipTheme()">${ic(isDark()?'sun':'moon',18)}</button><button class="me" onclick="meSheet()">${avatar(ME)}${esc(ME?.name||'Me')}</button></div></div>
+  let x=`<header class="hero"><div class="wrap"><div class="top"><div class="tl"><button class="burger" aria-label="Open menu" onclick="sideOpen(1)">${ic('menu',22)}</button><div><div class="logo">eli<i>hub</i></div><div class="sub">${esc(b?.name||'')}</div></div></div><div class="tr"><button class="thm" title="Light or dark" onclick="flipTheme()">${ic(isDark()?'sun':'moon',18)}</button><button class="me" onclick="meSheet()">${avatar(ME)}${esc(ME?.name||'Me')}</button></div></div>
   <div class="hi">${greet}, ${esc((ME?.name||'').split(' ')[0])}</div><div style="color:#bdbdc2;position:relative;z-index:1">${open} job${open===1?'':'s'} to go${s.updated_at?' - updated '+ago(s.updated_at):''}</div>
   <div class="chips">${BIZ.map(z=>`<button class="chip ${z.id===CUR?'on':''}" onclick="setBiz('${z.id}')"><span class="d" style="background:${esc(z.colour)}"></span>${esc(z.name)}</button>`).join('')}</div>
   ${isStaff()?'':`<div class="stats"><div class="stat s1"><b>${CUR==='zugati'?gbp(s.bank_balance):gbp(s.rent_total)}</b><span>${CUR==='zugati'?'Cash':'Rent in'}</span></div><div class="stat s2"><b>${open}</b><span>Jobs open</span></div><div class="stat s3"><b>${CUR==='zugati'?(done):gbp(s.bank_balance)}</b><span>${CUR==='zugati'?'Jobs done':'Bank'}</span></div></div>`}
@@ -175,7 +197,7 @@ function render(){
   if(TAB==='home')x+=PROP?propView(PROP):home(s);
   else if(TAB==='jobs')x+=jobsView();
   else if(TAB==='money')x+=moneyView(s);
-  else if(TAB==='act')x+=`<h2>Activity</h2><div class="card" id="actl"><div class="empty">Loading...</div></div>`;
+  else if(TAB==='act')x+=`<h2>Activity log</h2>${isStaff()?'':'<div class="logrow"><button class="btn" onclick="logSheet()">+ Log something</button></div>'}<div class="card" id="actl"><div class="empty">Loading...</div></div>`;
   else if(TAB==='admin')x+=adminView();
   if(TAB==='amazon'){$('app').innerHTML=`<div class="amz"><iframe src="../" title="Zugati Amazon dashboard"></iframe></div>`;navBar();return}
   x+='</div>';
@@ -185,13 +207,41 @@ function render(){
   requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%'),40));
   requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('[data-h]').forEach(e=>e.style.height=e.dataset.h+'%'),40));
 }
-function navBar(){
+function navBar(){sideBar();
   const mine=D.tasks.filter(t=>t.status==='open'&&t.assigned_to===ME.id).length;
   const amz=!isStaff()&&BIZ.some(b=>b.id==='zugati');
   const tabs=[['home','Today','home',0],['jobs','Jobs','jobs',mine],...(isStaff()?[]:[['money','Money','pound',0]]),...(amz?[['amazon','Amazon','box',0]]:[]),['act','Activity','act',0],...(isAdmin()?[['admin','Admin','admin',0]]:[])];
   $('nav').innerHTML=tabs.map(([id,l,i,n])=>`<button class="nb ${TAB===id?'on':''}" onclick="setTab('${id}')">${ic(i)}<span>${l}</span>${n?`<b class="n">${n}</b>`:''}</button>`).join('');
   const on=$('nav').querySelector('.nb.on');if(on&&$('nav').scrollWidth>$('nav').clientWidth)$('nav').scrollLeft=on.offsetLeft-($('nav').clientWidth-on.offsetWidth)/2;
 }
+
+let SIDE=false;
+function sideOpen(on){SIDE=!!on;$('side').classList.toggle('open',SIDE);$('scrim').classList.toggle('on',SIDE)}
+function sideBar(){const el=$('side');if(!el||!ME)return;el.classList.remove('hidden');
+  const mine=D.tasks.filter(t=>t.status==='open'&&t.assigned_to===ME.id).length,amz=!isStaff()&&BIZ.some(b=>b.id==='zugati');
+  const it=(on,act,icn,l,n,extra,cls)=>`<button class="sm ${cls||''} ${on?'on':''}" onclick="${act};sideOpen(0)">${extra||ic(icn,18)}<span>${esc(l)}</span>${n?`<b>${n}</b>`:''}</button>`;
+  const props=D.props.filter(p=>p.business_id===CUR);
+  let x=`<div class="sl"><b>eli<i>hub</i></b><button class="sx" aria-label="Close menu" onclick="sideOpen(0)">${ic('x',20)}</button></div>`;
+  x+=`<div class="sg">Businesses</div>`+BIZ.map(z=>it(z.id===CUR,`setBiz('${z.id}');setTab('home')`,'',z.name,openN(bizTasks(z.id)),`<i class="d" style="background:${esc(z.colour)}"></i>`,'biz')).join('');
+  x+=`<div class="sg">${esc(BIZ.find(b=>b.id===CUR)?.name||'')}</div>`+it(TAB==='home'&&!PROP,"setTab('home')",'home','Today')+it(TAB==='jobs','setTab(\'jobs\')','jobs','Jobs',mine)+(isStaff()?'':it(TAB==='money',"setTab('money')",'pound','Money'))+(amz&&CUR==='zugati'?it(TAB==='amazon',"setTab('amazon')",'box','Amazon'):'')+it(TAB==='act',"setTab('act')",'act','Activity log');
+  if(props.length)x+=`<div class="sg">Properties</div>`+props.map(p=>it(TAB==='home'&&PROP===p.id,`TAB='home';openProp('${esc(p.id)}')`,'bld',p.name,openN(D.tasks.filter(t=>t.property_id===p.id)))).join('');
+  if(!isStaff())x+=`<div class="sa"><button onclick="sideOpen(0);newTask()">+ New job</button><button onclick="sideOpen(0);logSheet()">+ Log</button></div>`;
+  if(isAdmin())x+=`<div class="sg">Settings</div>`+it(TAB==='admin',"setTab('admin')",'admin','People and access');
+  x+=`<div class="su">${avatar(ME)}<span><b>${esc(ME.name||'')}</b><br><small style="color:#aab0b0">${esc(ME.role||'')}</small></span><button onclick="sideOpen(0);meSheet()">Me</button></div>`;
+  el.innerHTML=x}
+function editTask(id){const t=D.tasks.find(x=>x.id===id);if(!t)return;const props=D.props.filter(p=>p.business_id===t.business_id);
+  const s=sheet(`<h2 style="margin-top:0">Edit job</h2><form class="grid2"><input name="title" value="${esc(t.title)}" required style="grid-column:1/-1"><textarea name="detail" placeholder="Details (optional)" style="grid-column:1/-1">${esc(t.detail||'')}</textarea>
+  <select name="prop"><option value="">No property</option>${props.map(p=>`<option value="${esc(p.id)}" ${p.id===t.property_id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><select name="level">${['normal','high','urgent'].map(l=>`<option value="${l}" ${t.level===l?'selected':''}>${l[0].toUpperCase()+l.slice(1)}</option>`).join('')}</select>
+  <input name="due" type="date" value="${esc(t.due||'')}"><button class="btn">Save</button></form>${t.source==='auto'?'<p style="font-size:13px;color:var(--muted)">Once you edit it, the hourly refresh keeps your wording.</p>':''}`);
+  s.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.target;const row={title:f.title.value.trim(),detail:f.detail.value.trim()||null,property_id:f.prop.value||null,level:f.level.value,due:f.due.value||null};if(t.source==='auto')row.source='edited';
+    const {error}=await SB.from('tasks').update(row).eq('id',id);if(error){toast('Could not save: '+error.message);return}
+    s.remove();toast('Saved for everyone');await SB.from('activity').insert({business_id:t.business_id,user_id:ME.id,action:'edited job',detail:row.title});reload()}}
+function logSheet(){const props=D.props.filter(p=>p.business_id===CUR);
+  const s=sheet(`<h2 style="margin-top:0">Log something - ${esc(BIZ.find(b=>b.id===CUR)?.name||'')}</h2><form class="grid2"><textarea name="b" required placeholder="What happened? e.g. Called Woodlake, they will resend the statement" style="grid-column:1/-1;min-height:110px"></textarea>
+  <select name="prop" style="grid-column:1/-1"><option value="">General</option>${props.map(p=>`<option value="${esc(p.id)}" ${PROP===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><button class="btn" style="grid-column:1/-1">Save to the log</button></form>`);
+  s.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.target,pr=props.find(p=>p.id===f.prop.value);
+    const {error}=await SB.from('activity').insert({business_id:CUR,user_id:ME.id,action:'logged',detail:(pr?pr.name+': ':'')+f.b.value.trim()});
+    if(error){toast('Could not save: '+error.message);return}s.remove();toast('Logged');if(TAB==='act')loadAct()}}
 function setBiz(id){CUR=id;PROP=null;try{localStorage.setItem('hubBiz',id)}catch(e){}render()}
 function setTab(t){TAB=t;PROP=null;render();scrollTo({top:0,behavior:'smooth'})}
 function openProp(id){PROP=id;render();scrollTo({top:0,behavior:'smooth'})}
@@ -214,7 +264,7 @@ function propView(id){
   const us=D.units.filter(u=>u.property_id===id),ts=D.tasks.filter(t=>t.property_id===id);
   let x=`<button class="back" onclick="PROP=null;render()">&larr; Back</button><h2>${esc(p.name)}</h2><div class="card"><div style="color:var(--muted);font-size:13px">${esc(p.area||'')}</div><div style="margin-top:6px">${esc(p.status||'')}</div>${p.next_event?`<div class="tags"><span class="lv high" style="text-transform:none">Next: ${esc(p.next_event)}</span></div>`:''}</div>`;
   if(us.length)x+=`<h2>People and things <span class="pill">${us.length}</span></h2><div class="units">`+us.map(u=>`<div class="unit ${esc(u.tag)}"><span class="ul">${esc(u.label||'')}</span><div class="un">${esc(u.name||'')}</div><div class="up">${esc(u.person||'')}</div><div class="nt">${esc(u.note||'')}</div></div>`).join('')+'</div>';
-  x+=`<h2>Jobs <span class="pill">${openN(ts)} open</span></h2>`+taskList(ts);
+  x+=`<h2>Jobs <span class="pill">${openN(ts)} open</span></h2>`+(isStaff()?'':`<div class="logrow"><button class="btn ghost" onclick="newTask('${esc(id)}')">+ New job</button><button class="btn ghost" onclick="logSheet()">+ Log something</button></div>`)+taskList(ts);
   return x;
 }
 function taskList(ts){
@@ -227,7 +277,7 @@ function taskList(ts){
     <div class="tags"><span class="lv ${t.level}">${t.level}</span>${TAB==='jobs'&&pr?`<span class="pill">${esc(pr.name)}</span>`:''}${t.due?`<span class="pill">Due ${dShort(t.due)}</span>`:''}
     ${t.status==='open'?`<button class="mini" onclick="assign('${t.id}')">${a?avatar(a)+esc(a.name):'Assign'}</button>`:`<span class="pill">${t.status==='done'?'Done':'Not relevant'}${db?' by '+esc(db.name):''}${t.done_at?' '+dShort(t.done_at):''}</span>`}
     <button class="mini" onclick="toggleCm('${t.id}')">Chat${cs.length?' ('+cs.length+')':''}</button>
-    ${t.status==='open'?`<button class="mini" onclick="setStatus('${t.id}','not_relevant')">Not relevant</button>`:''}${isAdmin()?`<button class="mini" onclick="delTask('${t.id}')">Delete</button>`:''}</div>
+    ${isStaff()?'':`<button class="mini" onclick="editTask('${t.id}')">Edit</button>`}${t.status==='open'?`<button class="mini" onclick="setStatus('${t.id}','not_relevant')">Not relevant</button>`:''}${isAdmin()?`<button class="mini" onclick="delTask('${t.id}')">Delete</button>`:''}</div>
     ${OPEN[t.id]?`<div class="cm">${cs.map(c=>{const p=person(c.user_id);return `<p>${avatar(p)}<b>${esc(p?.name||'Someone')}</b> <span style="color:var(--muted)">${ago(c.created_at)}</span><br>${esc(c.body)}</p>`}).join('')||'<p style="color:var(--muted)">No messages yet.</p>'}<form onsubmit="addCm(event,'${t.id}')"><input name="b" placeholder="Write a message" autocomplete="off"><button class="btn">Send</button></form></div>`:''}
     </div></div>`}).join('');
 }
@@ -248,9 +298,9 @@ function jobsView(){
   return `<div class="seg"><button class="${JOBF==='mine'?'on':''}" onclick="JOBF='mine';render()">My jobs</button><button class="${JOBF==='all'?'on':''}" onclick="JOBF='all';render()">All ${esc(BIZ.find(b=>b.id===CUR)?.name||'')}</button></div><h2>${JOBF==='mine'?'Given to me':'Everything'} <span class="pill">${openN(ts)} open</span></h2>`+(isStaff()||isAdmin()||ME.role==='partner'?addTaskBtn():'')+taskList(ts);
 }
 function addTaskBtn(){return isStaff()?'':`<button class="btn ghost" style="margin-bottom:12px" onclick="newTask()">+ New job</button>`}
-function newTask(){const props=D.props.filter(p=>p.business_id===CUR);
+function newTask(pre){const props=D.props.filter(p=>p.business_id===CUR);if(typeof pre!=='string')pre=PROP||'';
   const s=sheet(`<h2 style="margin-top:0">New job - ${esc(BIZ.find(b=>b.id===CUR)?.name)}</h2><form class="grid2" id="ntf"><input name="title" placeholder="What needs doing?" required style="grid-column:1/-1"><textarea name="detail" placeholder="Details (optional)" style="grid-column:1/-1"></textarea>
-  <select name="prop"><option value="">No property</option>${props.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><select name="level"><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select>
+  <select name="prop"><option value="">No property</option>${props.map(p=>`<option value="${esc(p.id)}" ${p.id===pre?'selected':''}>${esc(p.name)}</option>`).join('')}</select><select name="level"><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select>
   <input name="due" type="date"><button class="btn">Add job</button></form>`);
   s.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.target;const {error}=await SB.from('tasks').insert({business_id:CUR,property_id:f.prop.value||null,title:f.title.value,detail:f.detail.value||null,level:f.level.value,due:f.due.value||null,source:'manual'});
     if(error)toast('Could not add: '+error.message);else{s.remove();toast('Job added');await SB.from('activity').insert({business_id:CUR,user_id:ME.id,action:'added job',detail:f.title.value});reload()}}}

@@ -2,6 +2,7 @@
 """Turn a hub data.json (Zalo / Sesa / Zugati shape) into idempotent SQL for the Eli Hub Supabase database.
 Usage: python3 json_to_sql.py <business_id zalo|sesa|zugati> <data.json>  > out.sql
 Keeps people's ticks, owners and comments: tasks are upserted by (business_id, ext_key) and only text fields change.
+Jobs a person edited in the hub (source 'edited') keep their wording - the refresh no longer overwrites them.
 Auto tasks that disappear from the data are closed (status done) if still open."""
 import json, sys, re
 
@@ -32,7 +33,7 @@ if biz in ('zalo', 'sesa'):
         for j, t in enumerate(p.get('tasks', [])):
             keys.append(t['id'])
             lvl = t.get('level') if t.get('level') in ('urgent', 'high', 'normal') else 'normal'
-            out.append(f"insert into public.tasks (business_id,property_id,ext_key,title,detail,level,due,source,sort) values ({q(biz)},{q(pid)},{q(t['id'])},{q(t.get('title'))},{q(t.get('detail'))},{q(lvl)},{date(t.get('due'))},'auto',{j}) on conflict (business_id,ext_key) do update set property_id=excluded.property_id,title=excluded.title,detail=excluded.detail,level=excluded.level,due=excluded.due,sort=excluded.sort;")
+            out.append(f"insert into public.tasks (business_id,property_id,ext_key,title,detail,level,due,source,sort) values ({q(biz)},{q(pid)},{q(t['id'])},{q(t.get('title'))},{q(t.get('detail'))},{q(lvl)},{date(t.get('due'))},'auto',{j}) on conflict (business_id,ext_key) do update set property_id=excluded.property_id,title=excluded.title,detail=excluded.detail,level=excluded.level,due=excluded.due,sort=excluded.sort where public.tasks.source='auto';")
     pids = [f"{biz}:{p['id']}" for p in d.get('properties', [])]
     if pids:
         out.append(f"update public.properties set archived=true where business_id={q(biz)} and id not in ({','.join(q(x) for x in pids)}) and id like {q(biz + ':%')};")
@@ -58,7 +59,7 @@ elif biz == 'zugati':
         keys.append(t['id'])
         lvl = t.get('level') if t.get('level') in ('urgent', 'high', 'normal') else 'normal'
         det = (t.get('detail') or '') + (f" ({t['who']})" if t.get('who') else '') + (f"\n{t.get('link_label') or 'Link'}: {t['link']}" if t.get('link') else '')
-        out.append(f"insert into public.tasks (business_id,ext_key,title,detail,level,due,source,sort) values ('zugati',{q(t['id'])},{q(t.get('title'))},{q(det)},{q(lvl)},{date(t.get('due'))},'auto',{j}) on conflict (business_id,ext_key) do update set title=excluded.title,detail=excluded.detail,level=excluded.level,due=excluded.due,sort=excluded.sort;")
+        out.append(f"insert into public.tasks (business_id,ext_key,title,detail,level,due,source,sort) values ('zugati',{q(t['id'])},{q(t.get('title'))},{q(det)},{q(lvl)},{date(t.get('due'))},'auto',{j}) on conflict (business_id,ext_key) do update set title=excluded.title,detail=excluded.detail,level=excluded.level,due=excluded.due,sort=excluded.sort where public.tasks.source='auto';")
     upd = (d.get('team') or {}).get('update') or {}
     lines = [l.strip() for l in str(upd.get('text', '')).split('\n') if l.strip()]
     pays = [p for p in d.get('payments', []) if p.get('status') in ('unpaid', 'overdue', 'check')]
