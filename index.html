@@ -401,7 +401,14 @@ svg text{font-family:inherit}
 .shipc .shh span{font-size:26px}
 .shipc .shs{color:var(--muted);font-size:14px;margin-bottom:8px}
 .otw{position:absolute;bottom:8px;left:10px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.15);animation:raIn .5s ease both}
-.otw.go{color:#fff;background:var(--teal)}.otw.wt{color:#8a4b00;background:#ffe8c2}
+.otw.go{color:#fff;background:var(--teal)}
+.ctip{margin:6px 0 4px;font-size:12.5px;line-height:1.35;color:#0b5560;background:#e6f4f5;border-left:3px solid var(--teal);padding:6px 9px;border-radius:8px}
+.sby{display:flex;align-items:center;gap:10px;margin:6px 0;padding:7px 10px;border-radius:12px;background:#fff4e0;border:1px solid #ffcf8a}
+.sby.hot{background:#fde8ec;border-color:#f5a3b4}
+.sbyd{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--orange);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.sby.hot .sbyd{background:#cc0c39}.sbyd b{font-size:17px}.sbyd span{font-size:9px;font-weight:700;text-transform:uppercase}
+.sbyt{min-width:0;font-size:12.5px;line-height:1.3}.sbyt b{display:block;color:#232f3e}.sbyt small{color:#565959;font-size:12px}
+.sby.big .sbyd{width:52px;height:52px}.sby.big .sbyd b{font-size:21px}.sby.big .sbyt{font-size:14px}.otw.wt{color:#8a4b00;background:#ffe8c2}
 .shipc.pship{margin:0 22px 6px;box-shadow:none;border:1px solid var(--line);border-top:5px solid var(--teal);padding:14px 14px 4px}
 .shipc.pship .shh b{font-size:17px}.shipc.pship .shr img{width:52px;height:52px}
 .shr{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line);animation:raIn .5s ease both}
@@ -1417,6 +1424,9 @@ function shipRows(){const S=DATA.shipping||{},M=S.methods||{},t=today(),dt=s=>s?
     if(!o.qty||(o.ready&&dt(o.ready)>t))return;const q=[String(o.qty),n0(o.qty)],W=words(p);
     const w=pays.find(x=>{const tx=(x.what||'').toLowerCase();return q.some(v=>tx.indexOf(v)>=0)&&W.some(v=>tx.indexOf(v)>=0)});
     if(w){seen[p.id]=1;const sym=w.cur==='USD'?'$':w.cur==='EUR'?'€':'£';out.push({p,qty:o.qty,icon:/air/i.test(w.what)?'✈️':(m.icon||'🚚'),st:'pay',pay:w,payTxt:'Waiting: pay '+sym+n0(w.amount)+(/air/i.test(w.what)?' for air':'')})}});
+  /* A1 7 Dec (A3 priority): stock already sent to an Amazon warehouse - p.fba {id:'FBA15...',to:'HAJ1',qty,sent?,lands?} */
+  DATA.products.filter(p=>p.account===ACC&&!seen[p.id]&&p.fba&&p.fba.id).forEach(p=>{const b=p.fba,sh=dt(b.sent),land=dt(b.lands)||(sh?addD(sh,b.days||8):null);seen[p.id]=1;
+    out.push({p,qty:b.qty||p.inbound||0,icon:'🚚',how:'lorry',st:sh?'go':'fba',from:sh,land,tracking:b.id,where:b.to?'to '+b.to:''})});
   DATA.products.filter(p=>p.account===ACC&&!seen[p.id]&&(p.inbound||0)>0&&/tracking/i.test(p.note||'')).forEach(p=>{const who=((p.note||'').match(/waiting (?:on|for) ([A-Z][a-z]+)'s tracking/)||[])[1];
     out.push({p,qty:p.inbound,icon:'📦',st:'trk',where:/DE/.test(p.market||'')?'to Germany':'',who})});
   return out}
@@ -1428,7 +1438,13 @@ function renderShips(){const el=$('ships');if(!el)return;let R=[];try{R=shipRows
 function shipFor(id){try{return shipRows().filter(r=>r.p.id===id)}catch(e){return []}}
 function shipBadge(r){if(!r)return '';const t=today();
   if(r.st==='go'){const ld=Math.round((r.land-t)/DAY);return '<span class="otw go">'+r.icon+' '+(ld<=0?'Landing now':'Lands ~'+shipMon(r.land))+'</span>'}
+  if(r.st==='fba')return '<span class="otw go">'+r.icon+' On the way</span>';
   return '<span class="otw wt">'+r.icon+' '+(r.st==='pay'?'Waiting to fly':'On the way')+'</span>'}
+/* A1 7 Dec (A3 priority): p.card_tip - one plain line the Team Leader wants on the card (e.g. CocoPoco: two-packs on the way); p.ship_by {date,what} - a supplier order that must leave by a date */
+function tipHtml(p){return p.card_tip?'<div class="ctip">💡 '+esc(liveNote(Object.assign(Object.create(p),{note:p.card_tip})))+'</div>':''}
+function shipByHtml(p,big){const b=p.ship_by;if(!b||!b.date)return '';const n=daysTo(b.date);if(n<-3)return '';const d=new Date(b.date+'T00:00:00');
+  let ro='';try{const f=forecast(p);if(f.run!=null&&f.run>=0)ro='You run out ~'+fmtD(addD(today(),f.run))}catch(e){}
+  return '<div class="sby'+(n<=5?' hot':'')+(big?' big':'')+'"><div class="sbyd"><b>'+(n<=0?'!':n)+'</b><span>'+(n<=0?'today':n===1?'day':'days')+'</span></div><div class="sbyt"><b>✈️ '+esc(b.what||'New stock')+' must ship by '+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</b><small>'+(p.stock>0?n0(p.stock)+' left, ~'+(p.per_day>=1?Math.round(p.per_day):(p.per_day||0).toFixed(1))+' a day':'')+(ro?(p.stock>0?' · ':'')+esc(ro):'')+(b.why?' · '+esc(b.why):'')+'</small></div></div>'}
 function shipRowHtml(r,i){const t=today();{const nm=esc(r.p.short||r.p.name);let pct=8,trk='wait',lab='',pills='';
     if(r.st==='go'){const tot=Math.max(1,r.land-r.from),done=Math.min(1,Math.max(0,(t-r.from)/tot));pct=Math.round(8+done*84);trk='go';const ld=Math.round((r.land-t)/DAY);
       lab='<div class="shl"><span>Left '+fmtD(r.from)+'</span><span>'+(ld<=0?'Should be there now':'Lands ~'+shipMon(r.land))+'</span></div>';
@@ -1436,6 +1452,7 @@ function shipRowHtml(r,i){const t=today();{const nm=esc(r.p.short||r.p.name);let
       pills='<span class="shp ok">'+r.icon+' Shipped by '+esc(r.how)+'</span>'+(r.turl&&/^https?:/.test(r.turl)?'<a class="shp trk" target="_blank" rel="noopener" href="'+esc(r.turl)+'" title="'+esc(r.tracking||'')+'">📍 Track on '+esc(car||'the courier site')+' ↗</a>':r.tracking?(/^https?:/.test(r.tracking)?'<a class="shp tk" target="_blank" rel="noopener" href="'+esc(r.tracking)+'">📍 Track it ↗</a>':'<span class="shp tk">📍 '+esc(r.tracking)+'</span>'):'<span class="shp wt">Tracking: waiting</span>')}
     else if(r.st==='pay'){pct=6;lab='<div class="shl"><span>Made - not moving yet</span><span>Leaves once paid</span></div>';
       pills='<span class="shp wt">'+esc(r.payTxt)+'</span>'+(r.pay.link?'<a class="shp go" target="_blank" rel="noopener" href="'+esc(r.pay.link)+'">Open pay link ↗</a>':'')}
+    else if(r.st==='fba'){pct=45;trk='go';lab='<div class="shl"><span>Sent to Amazon</span><span>Arriving soon</span></div>';pills='<span class="shp ok">'+r.icon+' On the way</span><span class="shp tk">📍 '+esc(r.tracking)+'</span>'}
     else{pct=30;lab='<div class="shl"><span>Booked'+(r.where?' '+esc(r.where):'')+'</span><span>Date not known yet</span></div>';pills='<span class="shp wt">Tracking: waiting'+(r.who?' for '+esc(r.who):'')+'</span>'}
     return '<div class="shr" style="animation-delay:'+(i*.08)+'s">'+(r.p.img?'<img loading="lazy" alt="" src="'+img(r.p.img,160)+'">':'')+'<div class="shm"><div class="shn">'+n0(r.qty)+' × '+nm+(r.where?' <em>'+esc(r.where)+'</em>':'')+'</div><div class="shtrk '+trk+'"><i style="width:'+pct+'%"></i><span class="pl" style="left:'+pct+'%">'+r.icon+'</span><span class="fl">🏁</span></div>'+lab+'<div class="shw">'+pills+'</div></div></div>'}}
 function renderActs(){
@@ -1472,7 +1489,7 @@ function renderGrid(){
     const [lab,cls]=stBadge(f);const left=f.left;const pct=left==null?0:Math.min(100,left/120*100);
     const RI=runInfo(p,f),top=RI.c==='bad'&&f.run!=null;const col=f.st==='now'||RI.c==='bad'?'var(--red)':f.st==='soon'||RI.c==='mid'?'var(--amber)':'var(--green)';
     return '<div class="pc" data-id="'+esc(p.id)+'"><div class="pimg"><img loading="lazy" src="'+img(p.img,400)+'" alt=""><span class="rib '+cls+'">'+lab+'</span><span class="mk">'+esc(p.market)+'</span>'+(p.valentine?'<span class="vtag">♥ Valentine\'s</span>':'')+shipBadge(SHIPS[p.id])+'</div>'+
-    '<div class="pb">'+(top?'<div class="robig"><span class="rbi">📅</span><div><b>'+esc(RI.t)+'</b><small>'+(f.run<=1?'today':'in '+f.run+' day'+(f.run===1?'':'s'))+(RI.s?' · '+esc(RI.s.replace(/^⚠\s*/,'')):'')+'</small></div></div>':'')+'<div class="pn">'+esc(p.name)+'</div>'+valStrip(p)+leakB(p)+(()=>{const x=prodDl(p);return x?dlHtml(x,{cls:'sm',draft:1}):''})()+
+    '<div class="pb">'+(top?'<div class="robig"><span class="rbi">📅</span><div><b>'+esc(RI.t)+'</b><small>'+(f.run<=1?'today':'in '+f.run+' day'+(f.run===1?'':'s'))+(RI.s?' · '+esc(RI.s.replace(/^⚠\s*/,'')):'')+'</small></div></div>':'')+'<div class="pn">'+esc(p.name)+'</div>'+shipByHtml(p)+tipHtml(p)+valStrip(p)+leakB(p)+(()=>{const x=prodDl(p);return x?dlHtml(x,{cls:'sm',draft:1}):''})()+
     '<div class="big"><span class="num">'+n0(p.stock)+'</span><span class="u">in stock</span>'+inbPill(p)+'</div>'+
     '<div class="run"><i style="width:'+pct+'%;background:'+col+'"></i></div><div class="runl"><span class="ro '+RI.c+'">'+(top?'':esc(RI.t))+'</span><span>'+(p.per_day?(p.per_day<1?p.per_day.toFixed(1):Math.round(p.per_day))+' sold / day':'')+'</span></div>'+(RI.s&&!top?'<div class="rosub '+RI.c+'">'+esc(RI.s)+'</div>':'')+
     '<div class="facts"><div class="fact">'+(p.valentine&&p.val_units?'<div class="k">Need until 14 Feb</div><div class="x">'+n0(f.needVal)+'</div>':'<div class="k">Next 60 days need</div><div class="x">'+n0(f.need60)+'</div>')+'</div><div class="fact"><div class="k">Profit 30 days</div><div class="x" style="color:'+((p.profit30||0)<0?'var(--red)':'var(--green)')+'">'+(p.profit30==null?'-':money(p.profit30,p.cur))+'</div>'+ncTag(p)+'</div></div>'+
@@ -1526,7 +1543,7 @@ function openP(id){
    '<h3>'+esc(p.name)+'</h3><div class="note">ASIN '+esc(p.asin)+' · SKU '+esc(p.sku)+(supOf(p)!==NOSUP?' · Supplier: '+esc(supOf(p)):'')+'</div>'+(supOf(p)===NOSUP?'<button class="asksup" data-asksup="'+esc(p.id)+'">❓ Ask Eli who supplies this <span>Tap to answer</span></button>':'')+
    '<div class="bubbles"><div class="bub"><div class="x">'+n0(p.stock)+'</div><div class="k">In stock</div></div><div class="bub"><div class="x">'+n0((p.inbound||0)+(p.on_order||0))+'</div><div class="k">On the way</div></div><div class="bub"><div class="x">'+(p.per_day?(p.per_day<1?p.per_day.toFixed(1):Math.round(p.per_day)):'0')+'</div><div class="k">Sold / day</div></div><div class="bub"><div class="x" style="color:'+((p.profit30||0)<0?'var(--red)':'var(--green)')+'">'+(p.profit30==null?'-':money(p.profit30,p.cur))+'</div><div class="k">Profit 30d</div>'+ncTag(p,1)+'</div></div>'+
    '<div class="btns" style="margin-top:12px"><a class="btn ghost" target="_blank" rel="noopener" href="https://www.amazon.'+(p.account==='USA'?'com':p.market.indexOf('DE')===0?'de':p.market==='FR'?'fr':'co.uk')+'/dp/'+esc(p.asin)+'">View on Amazon</a></div></div></div>'+
-   (()=>{const v=valStrip(p,1);return v?'<div style="margin:0 22px 12px">'+v+'</div>':''})()+(()=>{const x=prodDl(p);return x?'<div style="margin:0 22px 12px">'+dlHtml(x,{draft:1})+'</div>':''})()+(()=>{const R=shipFor(p.id);return R.length?'<div class="shipc pship"><div class="shh"><span>🌍</span><b>On the way to Amazon</b></div>'+R.map(shipRowHtml).join('')+'</div>':''})()+
+   ((p.ship_by||p.card_tip)?'<div style="margin:0 22px 12px">'+shipByHtml(p,1)+tipHtml(p)+'</div>':'')+(()=>{const v=valStrip(p,1);return v?'<div style="margin:0 22px 12px">'+v+'</div>':''})()+(()=>{const x=prodDl(p);return x?'<div style="margin:0 22px 12px">'+dlHtml(x,{draft:1})+'</div>':''})()+(()=>{const R=shipFor(p.id);return R.length?'<div class="shipc pship"><div class="shh"><span>🌍</span><b>On the way to Amazon</b></div>'+R.map(shipRowHtml).join('')+'</div>':''})()+
    '<div class="rec '+(f.st==='ok'&&f.nx&&f.gap>2?'soon':f.st)+'">'+rec+(['now','soon','ok'].includes(f.st)&&(canRe(p,f)||needsOrder(p,f))?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><div style="min-width:220px">'+(canRe(p,f)?reBtn(p,f):addBtn(p,f))+'</div><button class="claude" style="width:auto;padding:7px 16px;font-size:14px" data-ask1="'+esc(p.id)+'">Ask Claude to order this ↗</button></div>':'')+'</div>'+(()=>{const q=quoteHtml(p,false);return q?'<div style="margin:0 22px">'+q+'</div>':''})()+
    moneyMonths(p)+'<div class="msec"><h4>Stock forecast - next 5 months</h4><div class="legend"><span><i style="background:#ff9900"></i>Units left</span><span><i style="background:#146eb4"></i>Last day to order</span><span><i style="background:#cc0c39"></i>Runs out</span></div>'+runwaySvg(p,f)+'<div class="note">Includes stock on the way and last year\'s seasonal peaks.</div></div>'+
    yoyOnly(p)+'<details class="hist"><summary><span>📊 Show the full history</span><span class="note">every month, every year, units then and now</span></summary>'+monthlyRest(p)+'<div class="msec"><h4>Money made each year</h4>'+yearsSvg(p)+'</div>'+'<div class="msec"><h4>Units sold - then and now</h4><div style="max-width:460px">'+barsSvg(bars)+'</div></div></details>'+'<div class="msec"><div><h4>Money</h4>'+
@@ -1770,7 +1787,7 @@ function renderROF(){const el=$('ros'),old=$('rof');if(old)old.innerHTML='';if(!
   el.innerHTML='<div class="rosh"><b>🚨 '+(allPay?'Running out - pay to get stock moving':'Order now or run out')+'</b><small>'+(allPay?(L.some(x=>x.f.po&&x.f.po.steps)?'Already ordered - tick off the steps and it ships':'Already ordered - the supplier ships once paid'):(L.length===1?'This sells':'These sell')+' out before new stock can arrive')+'</small></div>'+L.map(({p,f})=>{
     const d=Math.max(0,f.run),pc=Math.max(6,Math.min(100,d/lead*100)),dr=draftFor(p);
     return '<div class="rosr" data-id="'+esc(p.id)+'"><img class="rosi" loading="lazy" src="'+img(p.img,160)+'" alt=""><div style="min-width:0"><div class="rosn">'+esc(p.name)+'</div>'+
-    '<div class="rosbar'+(d<=7?' hot':'')+'" title="'+d+' days of stock left"><i style="width:'+pc.toFixed(1)+'%"></i></div><div class="ross">'+(d<=0?'<b style="color:#cc0c39">Out now</b>':'Out ~<b>'+fmtD(addD(today(),d))+'</b>')+(d<=0&&f.age>=2?' · probably sold out':' · '+(f.age>=2?'about '+n0(f.stk):n0(p.stock))+' left')+'</div></div>'+
+    '<div class="rosbar'+(d<=7?' hot':'')+'" title="'+d+' days of stock left"><i style="width:'+pc.toFixed(1)+'%"></i></div><div class="ross">'+(d<=0?'<b style="color:#cc0c39">Out now</b>':'Out ~<b>'+fmtD(addD(today(),d))+'</b>')+(d<=0&&f.age>=2?' · probably sold out':' · '+(f.age>=2?'about '+n0(f.stk):n0(p.stock))+' left')+'</div>'+tipHtml(p)+'</div>'+
     '<div class="rosd'+(d>7?' amb':'')+'"><b>'+d+'</b><span>'+(d===1?'day left':'days left')+'</span></div>'+
     '<div class="rosx">'+(f.st==='pay'&&f.po.steps?stepsHtml(f.po,1):f.st==='pay'?'<span class="rospo">📦 '+esc(poLine(f))+'</span>'+(f.po.x.email?'<a class="rosb" target="_blank" rel="noopener" href="'+esc(f.po.x.email)+'">💷 Pay '+esc(f.po.who)+' <span style="font-weight:600;opacity:.8">'+money(f.po.x.amount,f.po.x.cur||'GBP')+'</span></a>':''):dr?'<a class="rosb" target="_blank" rel="noopener" href="'+esc(dr.url)+'">✉ Open draft <span style="font-weight:600;opacity:.8">to '+esc(dr.w)+'</span></a>':'<button class="rosb gh" data-ro="'+esc(p.id)+'">See what to order</button>')+'</div></div>'}).join('');
   el.querySelectorAll('.rosr').forEach(x=>x.onclick=e=>{if(e.target.closest('a'))return;openP(x.dataset.id)})}

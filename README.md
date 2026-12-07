@@ -58,3 +58,8 @@ Agents never drop fields they don't own: decrypt with `node decrypt.mjs`, change
 - `paid_by`: `{who:'Zalo card', gbp:193.11}` - a Zugati bill paid by another company's card. Shows a grey **Paid - by Zalo card, £193** pill (also read from notes like "paid with the Zalo Estates Wise card ... £193.11"); the same wording in `cfo.leaks` notes turns that row grey and leaves it out of the week's money-out total.
 - `for`: `[product ids]` (payments and tasks) and optional `step`: short label. When a product has an order waiting on a payment AND a task (e.g. cups50: pay Decorline's old invoice + send FBA labels to Deluxe), the card, popup and Today strip show numbered steps with tick circles instead of 'Order now'. Without `for`, an unpaid supplier invoice/pallet payment and a task about FBA labels that names the product are matched. Ticks: data paid/done, portal 'Paid'/'Done', or a tap on the circle (remembered per browser, key `zstep`).
 - `for`: `["productId"]` - an unpaid order for these products; the product shows "Ordered <date> - pay <supplier> to ship" instead of "Order now". Without it, an unpaid payment to the product's supplier whose `what` says "ordered" (and the same N-pack) is matched.
+
+### Product extras (A1, 7 Dec 2026)
+- `products[i].fba` `{id, to, qty, sent?, lands?, days?}` - stock already sent to an Amazon warehouse; shows in "On the way to Amazon" with the FBA id (lands = sent + 8 days if no `lands`).
+- `products[i].ship_by` `{date, what, why?}` - a supplier order that must leave by a date; countdown strip on the card and popup.
+- `products[i].card_tip` - one plain-English line shown on the card, popup and the "Order now or run out" strip ("N left" is kept live).
