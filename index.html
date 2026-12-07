@@ -98,7 +98,7 @@ h2{font-size:21px;margin:30px 0 4px;font-weight:700}
 .vls.mid .vpl,.vls.bad .vpl{animation:vfly 1s .2s both cubic-bezier(.2,.9,.3,1.2),vpulse 1.8s 1.2s ease-in-out infinite}
 @keyframes vfly{from{left:0;opacity:0}}@keyframes vpulse{50%{box-shadow:0 0 0 6px rgba(255,153,0,.25)}}
 .vll{position:relative;height:16px;font-size:11px;color:#6b7476;margin:0 2px}.vll span{position:absolute;top:2px;white-space:nowrap}.vll span:first-child{left:0}.vll span:last-child{right:0}.vll span:nth-child(2){transform:translateX(-50%);color:#b0123b;font-weight:700}
-.vls.big{padding:12px 14px 8px}.vls.big .vlh{font-size:16px}.vls.big .vlsub{font-size:14px}
+.vls.big{display:block;padding:12px 14px 8px}.vls.big .vlh{font-size:16px}.vls.big .vlsub{font-size:14px}
 @media (prefers-reduced-motion:reduce){.vpl{animation:none!important}}
 .vtag{position:absolute;bottom:8px;right:10px;font-size:11px;font-weight:700;color:#b0123b;background:#fde8ec;padding:2px 8px;border-radius:10px}
 #totop{position:fixed;left:14px;bottom:calc(78px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:0;background:#232f3e;color:#fff;font-size:22px;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:60;opacity:0;transform:translateY(20px) scale(.8);pointer-events:none;transition:opacity .25s,transform .25s;cursor:pointer;z-index:39}#totop.on{opacity:1;transform:none;pointer-events:auto}body:has(.ov:not(.hidden)) #totop,body:has(.sov) #totop,body:has(.bdr:not(.hidden)) #totop{display:none}#totop:active{transform:scale(.92)}
