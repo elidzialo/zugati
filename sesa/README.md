@@ -63,3 +63,4 @@ The Nudge button opens Claude (claude.ai/new?q=...) with a one-line prompt to se
 - Dashboard = KPI row (rent in this month vs due, late rent, bank, open jobs, certificates) + "Needs action" (late rent, missing / due certificates, orders to approve, urgent jobs) + top priorities and watch + a properties table.
 - Certificates: uploads go to `property_docs` + bucket `property-docs` and show on the compliance grid straight away as "To check" (or valid / due once `status = 'checked'`). The Property manager should set `status='checked'` (or 'rejected') after checking the document.
 - Orders: `property_orders`, board requested > approved > ordered > delivered (final cost asked on delivery).
+- Payment dates (8 Dec): a ledger line's date is the day the TENANT paid (from the agent's statement), not the day the agent passed it on. Put the pass-on date in `from`, e.g. "standing order to Tiger (passed to us 30 Nov)".
