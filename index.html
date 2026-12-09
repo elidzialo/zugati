@@ -404,6 +404,19 @@ svg text{font-family:inherit}
 .otw.go{color:#fff;background:var(--teal)}
 .ctip.alt{color:#0f5132;background:#e7f6ee;border-left-color:#067d62}
 .ctip{margin:6px 0 4px;font-size:12.5px;line-height:1.35;color:#0b5560;background:#e6f4f5;border-left:3px solid var(--teal);padding:6px 9px;border-radius:8px}
+.rdy{display:block!important;margin:6px 0;padding:9px 10px 8px;border-radius:12px;background:linear-gradient(135deg,#e6f6f1,#f2fbf8);border:1px solid #9fd8c6}
+.rdyh{display:flex;align-items:center;gap:10px}.rdyq{flex:0 0 auto;min-width:46px;height:46px;padding:0 6px;border-radius:23px;background:#067d62;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 0 0 3px #c8eee2}
+.rdyq b{font-size:14px}.rdyq span{font-size:9px;font-weight:700;text-transform:uppercase;margin-top:2px}
+.rdyt{min-width:0;font-size:12.5px;line-height:1.3}.rdyt b{display:block;color:#0b3d33}.rdyt small{color:#565959;font-size:12px}
+.rdys{display:flex;margin:9px 2px 6px;position:relative}.rdys:before{content:'';position:absolute;left:12%;right:12%;top:11px;height:3px;background:#d5dbdb;border-radius:2px}
+.rdys:after{content:'';position:absolute;left:12%;width:25%;top:11px;height:3px;background:#067d62;border-radius:2px}
+.rst{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;z-index:1}.rst i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #d5dbdb;display:flex;align-items:center;justify-content:center;font-size:11px}
+.rst span{font-size:10.5px;color:#6f7373;font-weight:600;white-space:nowrap}.rst.ok i{background:#067d62;border-color:#067d62;color:#fff;font-weight:800}.rst.ok span{color:#067d62}
+.rst.now i{border-color:#ff9900;background:#fff4e0;animation:rpulse 1.6s ease-in-out infinite}.rst.now span{color:#c45500;font-weight:800}
+@keyframes rpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,153,0,.5)}50%{box-shadow:0 0 0 6px rgba(255,153,0,0)}}
+.rdyp{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;line-height:1.35;color:#232f3e;background:#fff;border-radius:9px;padding:6px 8px;border:1px dashed #9fd8c6}.rdyp b{white-space:nowrap}
+.rdy.big{padding:12px 14px 10px}.rdy.big .rdyq{min-width:58px;height:58px;border-radius:29px}.rdy.big .rdyq b{font-size:17px}.rdy.big .rdyt{font-size:14.5px}.rdy.big .rdyp{font-size:14px}.rdy.big .rst span{font-size:12px}
+.tmust .tmk .tmt>b{font-size:18px}
 .sby{display:flex;align-items:center;gap:10px;margin:6px 0;padding:7px 10px;border-radius:12px;background:#fff4e0;border:1px solid #ffcf8a}
 .sby.hot{background:#fde8ec;border-color:#f5a3b4}
 .sbyd{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--orange);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
@@ -1449,7 +1462,28 @@ function outNow(p,f){f=f||{};return !(p.stock>0)&&(f.age||0)<2&&(p.per_day||0)>=
 function altOnWay(p){if(p.stock>0)return null;const q=(DATA.products||[]).find(q=>q.id!==p.id&&q.supplier&&q.supplier===p.supplier&&q.market===p.market&&q.fba&&+q.fba.qty>0);if(!q)return null;
   const n=+((String(q.name).match(/(\d+)\s*-?\s*pack/i)||[])[1]||0),W={2:'two',3:'three',4:'four',6:'six'};return {q,t:n0(+q.fba.qty)+' '+(W[n]?W[n]+'-packs':short(q.name))+' on the way to '+(q.fba.to||'Amazon')+' - they cover some sales'}}
 function tipHtml(p){const a=altOnWay(p);return (p.card_tip?'<div class="ctip">💡 '+esc(liveNote(Object.assign(Object.create(p),{note:p.card_tip})))+'</div>':'')+(a?'<div class="ctip alt">📦 '+esc(a.t)+'</div>':'')}
-function shipByHtml(p,big){const b=p.ship_by;if(!b||!b.date)return '';const n=daysTo(b.date);if(n<-3)return '';const d=new Date(b.date+'T00:00:00');
+/* A1 9 Dec (A3 priority): stock that is MADE and waiting at the supplier (Jay's 1,500 penguins) - a 'ready at Jay' strip on the card and popup:
+   big qty, Made -> label -> ship -> Amazon steps, the ship-by date, and the balance + freight payment with its due day. Found from an unpaid payment
+   to the same supplier whose 'what' says READY and names the product (or payments[].for), p.ready {waiting} can override the 'waiting for' words. */
+function readyPay(p){const sup=sFirst(p.supplier).toLowerCase();if(sup.length<3)return null;const key=(String(p.name).toLowerCase().match(/[a-z]{4,}/g)||[]).filter(w=>!['love','gift','version','with','from'].includes(w));
+  return (DATA.payments||[]).find(x=>['unpaid','overdue','later'].includes(x.status)&&/\bready\b/i.test(x.what||'')&&(Array.isArray(x.for)?x.for.includes(p.id):sFirst(x.to).toLowerCase()===sup&&key.length>0&&key.every(w=>new RegExp('\\b'+w,'i').test(x.what))))||null}
+function readyHtml(p,big){let x;try{x=readyPay(p)}catch(e){return ''}if(!x)return '';let DS={};try{DS=JSON.parse(localStorage.getItem('zdis')||'{}')||{}}catch(e){}if(isHid(DS['p:'+x.id]))return '';
+  const qty=((x.what||'').match(/(\d[\d,]{2,})\s+[A-Za-z]/)||[])[1]||'',md=((x.what||'').match(/ready\s+(\d{1,2}\s+[A-Za-z]{3})/i)||[])[1]||'',who=supNice(p.supplier);
+  const tx=[x.why,x.amount_note].join(' '),wait=(p.ready&&p.ready.waiting)||(/FBA label/i.test(tx)?'your FBA label':'your go-ahead');
+  const rng=((x.amount_note||'').match(/£[\d,]+\s*-\s*£[\d,]+/)||[])[0],amt=rng?rng.replace(/\s/g,''):money(payGbp(x),'GBP');
+  const dd=new Date(x.due+'T00:00:00'),n=daysTo(x.due),mon=d=>{const z=new Date(d);z.setDate(z.getDate()-((z.getDay()+6)%7));return z.getTime()},nw=mon(dd)-mon(today());
+  const when=n<0?'late by '+(-n)+' day'+(n<-1?'s':''):n===0?'today':n===1?'tomorrow':nw===7*DAY?'next week':nw===0?'this week':'in '+n+' days';
+  const first=(DATA.payments||[]).filter(y=>y.id!==x.id&&y.must&&['unpaid','overdue'].includes(y.status)&&!isHid(DS['p:'+y.id])&&y.due&&y.due<=x.due&&daysTo(y.due)>=0).sort((a,b)=>a.due<b.due?-1:1)[0];
+  const b=p.ship_by,bn=b&&b.date?daysTo(b.date):null,sb=bn!=null&&bn>=0?'Must leave by '+new Date(b.date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' ('+(bn===0?'today':bn===1?'1 day':bn+' days')+')':'';
+  const st=[['✓','Made','ok'],['⏳','FBA label','now'],['🚚','Ships',''],['📦','Amazon','']];
+  return '<div class="rdy'+(big?' big':'')+'"><div class="rdyh"><div class="rdyq"><b>'+esc(qty||'✓')+'</b><span>ready</span></div><div class="rdyt"><b>🏭 '+(qty?esc(qty)+' ':'')+'ready at '+esc(who)+', waiting for '+esc(wait)+'</b><small>'+[md?'Made '+esc(md):'',sb].filter(Boolean).join(' · ')+'</small></div></div>'+
+   '<div class="rdys">'+st.map(s=>'<div class="rst '+s[2]+'"><i>'+s[0]+'</i><span>'+s[1]+'</span></div>').join('')+'</div>'+
+   '<div class="rdyp"><span>💳</span><div>Balance + freight <b>~'+esc(amt)+'</b> due <b>'+dd.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</b> ('+when+')'+(first?' - pay '+esc(sFirst(first.to))+' first':'')+'</div></div></div>'}
+/* A1 9 Dec (A3 priority): an urgent job due in the next 3 days (Jay: 1,500 penguins READY) sits in the red banner right under the deadline dial */
+function taskMust(t){const L=String(t.detail||'').match(/[^.!?]+[.!?]+/g)||[t.detail||''],sub=L.slice(0,2).join(' ').trim(),dr=/draft/i.test(t.title||'')&&t.link;
+  return '<div class="tmi tmk"><div class="tmt"><b>📦 '+esc(t.title)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div><div class="tmr">'+dayBadge(t)+'<span class="tmok" data-dis="t:'+esc(t.id)+'" data-st="done" data-t="'+esc(t.title)+'">✓ Done</span></div>'+
+   (t.link?'<div class="tmd"><a class="pt" target="_blank" rel="noopener" href="'+esc(t.link)+'">✉ '+esc(t.link_label||(dr?'Open the '+supNice(t.who)+' draft':'Open'))+'<small>'+(dr?'Ready in Gmail - you just press Send':'Opens in a new tab')+'</small></a></div>':'')+'</div>'}
+function shipByHtml(p,big){const rd=readyHtml(p,big);if(rd)return rd;const b=p.ship_by;if(!b||!b.date)return '';const n=daysTo(b.date);if(n<-3)return '';const d=new Date(b.date+'T00:00:00');
   let ro='';try{const f=forecast(p);if(f.run!=null&&f.run>=0)ro='You run out ~'+fmtD(addD(today(),f.run))}catch(e){}
   return '<div class="sby'+(n<=5?' hot':'')+(big?' big':'')+'"><div class="sbyd"><b>'+(n<=0?'!':n)+'</b><span>'+(n<=0?'today':n===1?'day':'days')+'</span></div><div class="sbyt"><b>✈️ '+esc(b.what||'New stock')+' must ship by '+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</b><small>'+(p.stock>0?n0(p.stock)+' left, ~'+(p.per_day>=1?Math.round(p.per_day):(p.per_day||0).toFixed(1))+' a day':'')+(ro?(p.stock>0?' · ':'')+esc(ro):'')+(b.why?' · '+esc(b.why):'')+'</small></div></div>'}
 function shipRowHtml(r,i){const t=today();{const nm=esc(r.p.short||r.p.name);let pct=8,trk='wait',lab='',pills='';
@@ -1550,7 +1584,7 @@ function openP(id){
    '<h3>'+esc(p.name)+'</h3><div class="note">ASIN '+esc(p.asin)+' · SKU '+esc(p.sku)+(supOf(p)!==NOSUP?' · Supplier: '+esc(supOf(p)):'')+'</div>'+(supOf(p)===NOSUP?'<button class="asksup" data-asksup="'+esc(p.id)+'">❓ Ask Eli who supplies this <span>Tap to answer</span></button>':'')+
    '<div class="bubbles"><div class="bub"><div class="x">'+n0(p.stock)+'</div><div class="k">In stock</div></div><div class="bub"><div class="x">'+n0((p.inbound||0)+(p.on_order||0))+'</div><div class="k">On the way</div></div><div class="bub"><div class="x">'+(p.per_day?(p.per_day<1?p.per_day.toFixed(1):Math.round(p.per_day)):'0')+'</div><div class="k">Sold / day</div></div><div class="bub"><div class="x" style="color:'+((p.profit30||0)<0?'var(--red)':'var(--green)')+'">'+(p.profit30==null?'-':money(p.profit30,p.cur))+'</div><div class="k">Profit 30d</div>'+ncTag(p,1)+'</div></div>'+
    '<div class="btns" style="margin-top:12px"><a class="btn ghost" target="_blank" rel="noopener" href="https://www.amazon.'+(p.account==='USA'?'com':p.market.indexOf('DE')===0?'de':p.market==='FR'?'fr':'co.uk')+'/dp/'+esc(p.asin)+'">View on Amazon</a></div></div></div>'+
-   ((p.ship_by||p.card_tip)?'<div style="margin:0 22px 12px">'+shipByHtml(p,1)+tipHtml(p)+'</div>':'')+(()=>{const v=valStrip(p,1);return v?'<div style="margin:0 22px 12px">'+v+'</div>':''})()+(()=>{const x=prodDl(p);return x?'<div style="margin:0 22px 12px">'+dlHtml(x,{draft:1})+'</div>':''})()+(()=>{const R=shipFor(p.id);return R.length?'<div class="shipc pship"><div class="shh"><span>🌍</span><b>On the way to Amazon</b></div>'+R.map(shipRowHtml).join('')+'</div>':''})()+
+   ((p.ship_by||p.card_tip||readyPay(p))?'<div style="margin:0 22px 12px">'+shipByHtml(p,1)+tipHtml(p)+'</div>':'')+(()=>{const v=valStrip(p,1);return v?'<div style="margin:0 22px 12px">'+v+'</div>':''})()+(()=>{const x=prodDl(p);return x?'<div style="margin:0 22px 12px">'+dlHtml(x,{draft:1})+'</div>':''})()+(()=>{const R=shipFor(p.id);return R.length?'<div class="shipc pship"><div class="shh"><span>🌍</span><b>On the way to Amazon</b></div>'+R.map(shipRowHtml).join('')+'</div>':''})()+
    '<div class="rec '+(f.st==='ok'&&f.nx&&f.gap>2?'soon':f.st)+'">'+rec+(['now','soon','ok'].includes(f.st)&&(canRe(p,f)||needsOrder(p,f))?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><div style="min-width:220px">'+(canRe(p,f)?reBtn(p,f):addBtn(p,f))+'</div><button class="claude" style="width:auto;padding:7px 16px;font-size:14px" data-ask1="'+esc(p.id)+'">Ask Claude to order this ↗</button></div>':'')+'</div>'+(()=>{const q=quoteHtml(p,false);return q?'<div style="margin:0 22px">'+q+'</div>':''})()+
    moneyMonths(p)+'<div class="msec"><h4>Stock forecast - next 5 months</h4><div class="legend"><span><i style="background:#ff9900"></i>Units left</span><span><i style="background:#146eb4"></i>Last day to order</span><span><i style="background:#cc0c39"></i>Runs out</span></div>'+runwaySvg(p,f)+'<div class="note">Includes stock on the way and last year\'s seasonal peaks.</div></div>'+
    yoyOnly(p)+'<details class="hist"><summary><span>📊 Show the full history</span><span class="note">every month, every year, units then and now</span></summary>'+monthlyRest(p)+'<div class="msec"><h4>Money made each year</h4>'+yearsSvg(p)+'</div>'+'<div class="msec"><h4>Units sold - then and now</h4><div style="max-width:460px">'+barsSvg(bars)+'</div></div></details>'+'<div class="msec"><div><h4>Money</h4>'+
@@ -2137,7 +2171,10 @@ function renderToday(){try{renderDidPay()}catch(e){console.error(e)}try{renderFi
   /* A1 8 Dec (A3 priority): a must-pay supplier deadline (Estella deposit) due in 3 days or less goes in the top banner first, as its countdown, even when it waits for a payout */
   const dlTop=x=>!!(x.must&&daysTo(x.due)>=0&&dlInfo(x));
   const d3=(DATA.payments||[]).filter(x=>['unpaid','overdue'].includes(x.status)&&x.due&&!DIS['p:'+x.id]&&(!gated(x)||dlTop(x))&&daysTo(x.due)>=-7&&daysTo(x.due)<=3).sort((a,b)=>dlTop(b)-dlTop(a)||(a.due<b.due?-1:1));
-  const d3el=$('due3');if(d3el){d3el.innerHTML=mustHtml(d3,d3.some(x=>daysTo(x.due)<0)?(d3.every(x=>daysTo(x.due)<0)?'Late - pay or check it went through':'Late or due in the next 3 days'):d3.every(x=>daysTo(x.due)===0)?'Must do today':'Pay in the next 3 days');wireDis(d3el);
+  const cov=new Set(d3.map(x=>sFirst(x.to).toLowerCase())),nTop=d3.filter(dlTop).length;
+  const tk=(DATA.tasks||[]).filter(t=>t.level==='urgent'&&t.due&&!isHid(DIS['t:'+t.id])&&daysTo(t.due)>=0&&daysTo(t.due)<=3&&!cov.has(sFirst(t.who).toLowerCase())).map(t=>({_task:t,due:t.due,id:'t:'+t.id}));
+  const d3b=d3.slice(0,nTop).concat(tk,d3.slice(nTop));
+  const d3el=$('due3');if(d3el){d3el.innerHTML=mustHtml(d3b,d3b.some(x=>daysTo(x.due)<0)?(d3b.every(x=>daysTo(x.due)<0)?'Late - pay or check it went through':'Late or due in the next 3 days'):d3b.every(x=>daysTo(x.due)===0)?'Must do today':'Pay in the next 3 days');wireDis(d3el);
     d3el.querySelectorAll('.tmust [data-dis]').forEach(b=>{const card=b.closest('.tmi'),h=b.onclick;b.onclick=e=>{e.stopPropagation();card.classList.add('gone');setTimeout(()=>h.call(b,e),350)}})}
   const d3ids=new Set(d3.map(x=>x.id));
   const must=mustDo(DIS).filter(x=>!d3ids.has(x.id)),mustIds=must.map(x=>x.id).concat([...d3ids]);
@@ -2161,7 +2198,7 @@ function renderToday(){try{renderDidPay()}catch(e){console.error(e)}try{renderFi
   el.innerHTML=h;
   const m=el.querySelector('.tupd .tmore');if(m)m.onclick=()=>{const b=el.querySelector('.tupd'),cl=b.classList.toggle('cl');m.textContent=cl?'Show all ▾':'Show less ▴'};
   wireDis(el);el.querySelectorAll('.tmust [data-dis]').forEach(b=>{const card=b.closest('.tmi'),h=b.onclick;b.onclick=e=>{e.stopPropagation();card.classList.add('gone');setTimeout(()=>h.call(b,e),350)}});
-  clearInterval(window._mustT);if(must.length||d3.length)window._mustT=setInterval(()=>{document.querySelectorAll('.tmust .clk[data-dl]').forEach(c=>{const r=clockTxt(+c.dataset.dl);c.textContent=r.t;c.classList.toggle('past',r.past)})},30000);
+  clearInterval(window._mustT);if(must.length||d3b.length)window._mustT=setInterval(()=>{document.querySelectorAll('.tmust .clk[data-dl]').forEach(c=>{const r=clockTxt(+c.dataset.dl);c.textContent=r.t;c.classList.toggle('past',r.past)})},30000);
   el.querySelectorAll('.tpay [data-dis]').forEach(b=>{const card=b.closest('.tpay'),h=b.onclick;b.onclick=e=>{e.stopPropagation();card.classList.add('gone');setTimeout(()=>h.call(b,e),350)}})}
 /* ---------- must do today (A1) ---------- */
 function londonDate(ymd,h,m){const g=new Date(ymd+'T'+String(h).padStart(2,'0')+':'+String(m||0).padStart(2,'0')+':00Z');
@@ -2174,7 +2211,7 @@ function mustDo(DIS){const t=today().getTime();return (DATA.payments||[]).filter
 function dayBadge(x){const d=daysTo(x.due);if(d<0&&!payLateDays(x)&&fkGated(x))return '<span class="tday">⏳ Waits for the £5,000</span>';if(d<0)return '<span class="tday late">⚠️ Late by '+(-d)+' day'+(d<-1?'s':'')+'</span>';const w=new Date(x.due+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
   return '<span class="tday'+(d===0?' now':'')+'">📅 '+(d===0?'Today':d===1?'Tomorrow - '+w:w+' - in '+d+' days')+'</span>'}
 function mustHtml(L,hd){if(!L.length)return '';hd=hd||(L.every(x=>daysTo(x.due)<=0)?'Must do today':'Must do - don\'t miss these');
-  return '<div class="tmust" role="alert"><div class="tmh"><span class="bell">⏰</span>'+(hd||'Must do today')+'</div>'+L.map(x=>{const dl=deadlineOf(x),a=acctFor(x),acn=a?String(a.name).split('(')[0].trim():'';
+  return '<div class="tmust" role="alert"><div class="tmh"><span class="bell">⏰</span>'+(hd||'Must do today')+'</div>'+L.map(x=>{if(x._task)return taskMust(x._task);const dl=deadlineOf(x),a=acctFor(x),acn=a?String(a.name).split('(')[0].trim():'';
     const sub=[dl?'Must be in by <b>'+dl.lab+'</b>'+(acn?' - into <b>'+esc(acn)+'</b>':''):'',a?'That account has <b>'+money(a.gbp,'GBP',a.gbp<10?2:0)+'</b>'+(a.other?' (your other company)':''):'',x.why?esc(daysTo(x.due)<0?String(x.why).replace(/^\s*Deadline is TODAY[^.]*\.\s*/i,'').replace(/^You do not have [^.]* today\.\s*/i,''):x.why):''].filter(Boolean).join(' · ');
     const ck=dl?clockTxt(dl.d.getTime()):null;
     if(x.must&&daysTo(x.due)>0&&dlInfo(x))return '<div class="tmi" data-pid="'+esc(x.id)+'">'+dlHtml(x,{cls:'inm'})+'<div class="tmr dlr"><span class="tmok" data-dis="p:'+esc(x.id)+'" data-st="paid" data-t="'+esc(x.what)+'">✓ Done</span></div>'+mustPay(x)+mustDrafts(x)+'</div>';
