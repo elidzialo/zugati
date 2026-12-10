@@ -415,6 +415,9 @@ svg text{font-family:inherit}
 .rst.now i{border-color:#ff9900;background:#fff4e0;animation:rpulse 1.6s ease-in-out infinite}.rst.now span{color:#c45500;font-weight:800}
 @keyframes rpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,153,0,.5)}50%{box-shadow:0 0 0 6px rgba(255,153,0,0)}}
 .rdyp{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;line-height:1.35;color:#232f3e;background:#fff;border-radius:9px;padding:6px 8px;border:1px dashed #9fd8c6}.rdyp b{white-space:nowrap}
+.rdyl{display:inline-block;margin-left:6px;background:#ff9900;color:#0f1111!important;font-weight:800;border-radius:999px;padding:2px 10px;text-decoration:none;white-space:nowrap}.rdyl:hover{background:#ffad33}
+.pjust .pjc.leak{background:#fde8ec;color:#b12704;border:1px solid #f5b5c2}.pjust .pjc.leak small{color:#b12704}.pjust .pjn.leak{color:#b12704;font-weight:600}
+.tmi .tmpay.tb{margin-top:8px}
 .rdy.big{padding:12px 14px 10px}.rdy.big .rdyq{min-width:58px;height:58px;border-radius:29px}.rdy.big .rdyq b{font-size:17px}.rdy.big .rdyt{font-size:14.5px}.rdy.big .rdyp{font-size:14px}.rdy.big .rst span{font-size:12px}
 .tmust .tmk .tmt>b{font-size:18px}
 .sby{display:flex;align-items:center;gap:10px;margin:6px 0;padding:7px 10px;border-radius:12px;background:#fff4e0;border:1px solid #ffcf8a}
@@ -1475,10 +1478,14 @@ function readyHtml(p,big){let x;try{x=readyPay(p)}catch(e){return ''}if(!x)retur
   const when=n<0?'late by '+(-n)+' day'+(n<-1?'s':''):n===0?'today':n===1?'tomorrow':nw===7*DAY?'next week':nw===0?'this week':'in '+n+' days';
   const first=(DATA.payments||[]).filter(y=>y.id!==x.id&&y.must&&['unpaid','overdue'].includes(y.status)&&!isHid(DS['p:'+y.id])&&y.due&&y.due<=x.due&&daysTo(y.due)>=0).sort((a,b)=>a.due<b.due?-1:1)[0];
   const b=p.ship_by,bn=b&&b.date?daysTo(b.date):null,sb=bn!=null&&bn>=0?'Must leave by '+new Date(b.date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' ('+(bn===0?'today':bn===1?'1 day':bn+' days')+')':'';
-  const st=[['✓','Made','ok'],['⏳','FBA label','now'],['🚚','Ships',''],['📦','Amazon','']];
-  return '<div class="rdy'+(big?' big':'')+'"><div class="rdyh"><div class="rdyq"><b>'+esc(qty||'✓')+'</b><span>ready</span></div><div class="rdyt"><b>🏭 '+(qty?esc(qty)+' ':'')+'ready at '+esc(who)+', waiting for '+esc(wait)+'</b><small>'+[md?'Made '+esc(md):'',sb].filter(Boolean).join(' · ')+'</small></div></div>'+
+  /* A1 10 Dec (A3 priority): once the FBA labels are sent the strip says so - '1,500 ready, air chosen, labels sent - pay $1,905 to ship' - and the next step is paying */
+  const lab=/labels?\s+sent|sent\s+the\s+(?:FBA\s+)?(?:air\s+)?labels?/i.test(tx+' '+x.what),air=/\bair\b/i.test(x.what+' '+(x.amount_note||'')),orig=x.amount!=null&&x.cur&&x.cur!=='GBP'?money(x.amount,x.cur)+' (~'+money(payGbp(x),'GBP')+')':'~'+amt;
+  const st=lab?[['✓','Made','ok'],['✓','FBA label','ok'],['💳','Pay','now'],['🚚','Ships',''],['📦','Amazon','']]:[['✓','Made','ok'],['⏳','FBA label','now'],['🚚','Ships',''],['📦','Amazon','']];
+  const head=lab?(qty?esc(qty)+' ':'')+'ready, '+(air?'air chosen, ':'')+'labels sent - pay '+esc(x.amount!=null?money(x.amount,x.cur||'GBP'):amt)+' to ship':(qty?esc(qty)+' ':'')+'ready at '+esc(who)+', waiting for '+esc(wait);
+  return '<div class="rdy'+(big?' big':'')+'"><div class="rdyh"><div class="rdyq"><b>'+esc(qty||'✓')+'</b><span>ready</span></div><div class="rdyt"><b>🏭 '+head+'</b><small>'+[lab?'At '+esc(who):'',md?'Made '+esc(md):'',sb].filter(Boolean).join(' · ')+'</small></div></div>'+
    '<div class="rdys">'+st.map(s=>'<div class="rst '+s[2]+'"><i>'+s[0]+'</i><span>'+s[1]+'</span></div>').join('')+'</div>'+
-   '<div class="rdyp"><span>💳</span><div>Balance + freight <b>~'+esc(amt)+'</b> due <b>'+dd.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</b> ('+when+')'+(first?' - pay '+esc(sFirst(first.to))+' first':'')+'</div></div></div>'}
+   '<div class="rdyp"><span>💳</span><div>Balance + '+(air?'air':'freight')+' <b>'+esc(lab?orig:'~'+amt)+'</b> due <b>'+dd.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</b> ('+when+')'+(first?' - pay '+esc(sFirst(first.to))+' first':'')+
+   (lab&&x.link?' <a class="rdyl" target="_blank" rel="noopener" onclick="event.stopPropagation()" href="'+esc(x.link)+'">'+(/alibaba/i.test(x.link)?'Pay on Alibaba':'Pay now')+' ↗</a>':'')+'</div></div></div>'}
 /* A1 9 Dec (A3 priority): an urgent job due in the next 3 days (Jay: 1,500 penguins READY) sits in the red banner right under the deadline dial */
 function taskMust(t){const L=String(t.detail||'').match(/[^.!?]+[.!?]+/g)||[t.detail||''],sub=L.slice(0,2).join(' ').trim(),dr=/draft/i.test(t.title||'')&&t.link;
   return '<div class="tmi tmk"><div class="tmt"><b>📦 '+esc(t.title)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div><div class="tmr">'+dayBadge(t)+'<span class="tmok" data-dis="t:'+esc(t.id)+'" data-st="done" data-t="'+esc(t.title)+'">✓ Done</span></div>'+
@@ -2100,8 +2107,10 @@ function paidSaid(x){
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function justPaid(){return (DATA.payments||[]).filter(x=>!/^in/.test(x.id)&&x.status==='paid').map(x=>{const a=paidOn(x),b=a?'':paidSaid(x);return Object.assign({},x,{paid:a||b,_said:!!b})}).filter(x=>x.paid&&daysTo(x.paid)>=-7&&daysTo(x.paid)<=0).sort((a,b)=>a.paid<b.paid?1:-1)}
 function jpName(x){let n=String(x.to||'').replace(/\s*\(.*?\)/g,'').replace(/\s+-\s+.*$/,'').replace(/\s+credit cards?\b/i,' cards').trim();return n.length>24?sFirst(x.to):n}
-function justPaidHtml(){const L0=justPaid(),L=L0.concat(recentOut(L0)).sort((a,b)=>a.paid<b.paid?1:-1);if(!L.length)return '';const tot=L.reduce((s,x)=>s+(x._said?0:payGbp(x)||0),0),notes=L.map(x=>{const m=String(x.why||'').match(/Note:\s*(.+)$/i);return m?'<div class="pjn">'+(/credit card/i.test(x.to||'')?'💳 ':'ℹ️ ')+esc(m[1].charAt(0).toUpperCase()+m[1].slice(1))+'</div>':''}).join('');
-  return '<div class="pjust"><span class="pji">✅</span><div style="flex:1;min-width:0"><b>Money out - last 7 days</b>'+(tot>0?'<span class="pjt">'+money(Math.round(tot),'GBP')+' paid</span>':'')+'<div>'+L.map(x=>'<span class="pjc'+(x._said?' said':'')+'" title="'+esc(x.what||'')+(x._said?' - you confirmed it was paid':'')+'">'+(/credit card/i.test(x.to||'')?'💳 ':'')+esc(jpName(x))+' '+money(x.amount,x.cur||'GBP')+' <small>'+(x._said?'✓ confirmed ':'')+fmtD(new Date(x.paid+'T00:00:00'))+'</small></span>').join('')+'</div>'+notes+'</div></div>'}
+/* A1 10 Dec (A3 priority): money that left the business (the £200 'Loan repay' to Zalo Estates) is a leak - red chip here and a row in 'Where the money went' */
+function isLeakPay(x){return !!(x&&(x.leak===true||/\bloan repay/i.test((x.what||'')+' '+(x.amount_note||''))))}
+function justPaidHtml(){const L0=justPaid(),L=L0.concat(recentOut(L0)).sort((a,b)=>a.paid<b.paid?1:-1);if(!L.length)return '';const tot=L.reduce((s,x)=>s+(x._said?0:payGbp(x)||0),0),notes=L.map(x=>{if(isLeakPay(x))return '<div class="pjn leak">🚩 '+esc(jpName(x))+' '+money(x.amount,x.cur||'GBP')+' is a leak: '+esc(String(x.why||'Money left the Amazon business.'))+'</div>';const m=String(x.why||'').match(/Note:\s*(.+)$/i);return m?'<div class="pjn">'+(/credit card/i.test(x.to||'')?'💳 ':'ℹ️ ')+esc(m[1].charAt(0).toUpperCase()+m[1].slice(1))+'</div>':''}).join('');
+  return '<div class="pjust"><span class="pji">✅</span><div style="flex:1;min-width:0"><b>Money out - last 7 days</b>'+(tot>0?'<span class="pjt">'+money(Math.round(tot),'GBP')+' paid</span>':'')+'<div>'+L.map(x=>'<span class="pjc'+(x._said?' said':'')+(isLeakPay(x)?' leak':'')+'" title="'+esc(x.what||'')+(x._said?' - you confirmed it was paid':'')+'">'+(isLeakPay(x)?'🚩 ':/credit card/i.test(x.to||'')?'💳 ':'')+esc(jpName(x))+' '+money(x.amount,x.cur||'GBP')+' <small>'+(x._said?'✓ confirmed ':'')+fmtD(new Date(x.paid+'T00:00:00'))+'</small></span>').join('')+'</div>'+notes+'</div></div>'}
 function payGbp(x){const c=DATA.cfo||{};return x.gbp?x.gbp:(x.amount!=null?(x.cur==='USD'?x.amount*(c.usd_gbp||.79):x.cur==='EUR'?x.amount*.86:x.amount):0)}
 /* A2 25 Nov: Amazon payouts on hold while the 'payouts stopped' task is open (and not ticked Done) */
 function payHold(){let D={};try{D=JSON.parse(localStorage.getItem('zdis')||'{}')}catch(e){}return (DATA.tasks||[]).find(t=>/payouts?\b.*(stopp|hold)|on hold/i.test(t.title||'')&&!isHid(D['t:'+t.id]))||null}
@@ -2170,7 +2179,9 @@ function renderToday(){try{renderDidPay()}catch(e){console.error(e)}try{renderFi
      Late items and ones waiting for the £5,000 stay in their usual place. */
   /* A1 8 Dec (A3 priority): a must-pay supplier deadline (Estella deposit) due in 3 days or less goes in the top banner first, as its countdown, even when it waits for a payout */
   const dlTop=x=>!!(x.must&&daysTo(x.due)>=0&&dlInfo(x));
-  const d3=(DATA.payments||[]).filter(x=>['unpaid','overdue'].includes(x.status)&&x.due&&!DIS['p:'+x.id]&&(!gated(x)||dlTop(x))&&daysTo(x.due)>=-7&&daysTo(x.due)<=3).sort((a,b)=>dlTop(b)-dlTop(a)||(a.due<b.due?-1:1));
+  /* A1 10 Dec (A3 priority): must-do order - the deadline (Estella) first, then a payment the Team Leader made an urgent job for (Jay: pay $1,905 so the penguins fly), then the rest */
+  const tbk=x=>taskFor(x)?1:0;
+  const d3=(DATA.payments||[]).filter(x=>['unpaid','overdue'].includes(x.status)&&x.due&&!DIS['p:'+x.id]&&(!gated(x)||dlTop(x))&&daysTo(x.due)>=-7&&daysTo(x.due)<=3).sort((a,b)=>dlTop(b)-dlTop(a)||tbk(b)-tbk(a)||(a.due<b.due?-1:1));
   const cov=new Set(d3.map(x=>sFirst(x.to).toLowerCase())),nTop=d3.filter(dlTop).length;
   const tk=(DATA.tasks||[]).filter(t=>t.level==='urgent'&&t.due&&!isHid(DIS['t:'+t.id])&&daysTo(t.due)>=0&&daysTo(t.due)<=3&&!cov.has(sFirst(t.who).toLowerCase())).map(t=>({_task:t,due:t.due,id:'t:'+t.id}));
   const d3b=d3.slice(0,nTop).concat(tk,d3.slice(nTop));
@@ -2214,8 +2225,15 @@ function mustHtml(L,hd){if(!L.length)return '';hd=hd||(L.every(x=>daysTo(x.due)<
   return '<div class="tmust" role="alert"><div class="tmh"><span class="bell">⏰</span>'+(hd||'Must do today')+'</div>'+L.map(x=>{if(x._task)return taskMust(x._task);const dl=deadlineOf(x),a=acctFor(x),acn=a?String(a.name).split('(')[0].trim():'';
     const sub=[dl?'Must be in by <b>'+dl.lab+'</b>'+(acn?' - into <b>'+esc(acn)+'</b>':''):'',a?'That account has <b>'+money(a.gbp,'GBP',a.gbp<10?2:0)+'</b>'+(a.other?' (your other company)':''):'',x.why?esc(daysTo(x.due)<0?String(x.why).replace(/^\s*Deadline is TODAY[^.]*\.\s*/i,'').replace(/^You do not have [^.]* today\.\s*/i,''):x.why):''].filter(Boolean).join(' · ');
     const ck=dl?clockTxt(dl.d.getTime()):null;
+    const tt=!x.must&&taskFor(x);if(tt){const S=String(tt.detail||'').match(/[^.!?]+[.!?]+/g)||[tt.detail||''],ts=S.slice(0,2).join(' ').trim();
+      return '<div class="tmi" data-pid="'+esc(x.id)+'"><div class="tmt"><b>📦 '+esc(tt.title)+'</b>'+(ts?'<span>'+esc(ts)+'</span>':'')+'</div><div class="tmr">'+dayBadge(x)+'<span class="tma">'+money(payGbp(x),'GBP')+'</span><span class="tmok" data-dis="p:'+esc(x.id)+'" data-st="paid" data-t="'+esc(x.what)+'">✓ Done</span></div>'+
+        mustPay(Object.assign({},x,{pay_label:x.pay_label||((/alibaba/i.test(x.link||'')?'Pay '+money(x.amount,x.cur||'GBP')+' on Alibaba':'Pay '+money(x.amount,x.cur||'GBP'))+(i0(L,x)?' - after '+sFirst(L[0].to||(L[0]._task||{}).who||''):''))}))+'</div>'}
     if(x.must&&daysTo(x.due)>0&&dlInfo(x))return '<div class="tmi" data-pid="'+esc(x.id)+'">'+dlHtml(x,{cls:'inm'})+'<div class="tmr dlr"><span class="tmok" data-dis="p:'+esc(x.id)+'" data-st="paid" data-t="'+esc(x.what)+'">✓ Done</span></div>'+mustPay(x)+mustDrafts(x)+'</div>';
     return '<div class="tmi" data-pid="'+esc(x.id)+'"><div class="tmt"><b>'+esc(x.to)+'</b>'+failB(x,1)+halfBar(x)+'<span>'+sub+'</span></div><div class="tmr">'+(payLateDays(x)?dayBadge(x):ck?'<span class="clk'+(ck.past?' past':'')+'" data-dl="'+dl.d.getTime()+'">'+ck.t+'</span>':hd&&hd!=='Must do today'?dayBadge(x):'')+'<span class="tma">'+(x.cur==='GBP'&&x.amount?money(x.amount,'GBP',x.amount%1?2:0):money(payGbp(x),'GBP'))+'</span><span class="tmok" data-dis="p:'+esc(x.id)+'" data-st="paid" data-t="'+esc(x.what)+'">✓ Done</span></div>'+mustPay(x)+mustDrafts(x)+'</div>'}).join('')+'</div>'}
+/* A1 10 Dec: the urgent 'pay' job (t41) that goes with a payment (p2) - same supplier, due in the next 3 days */
+function taskFor(x){let D={};try{D=JSON.parse(localStorage.getItem('zdis')||'{}')||{}}catch(e){}const f=sFirst(x.to).toLowerCase();
+  return (DATA.tasks||[]).find(t=>t.level==='urgent'&&t.due&&/\bpay\b/i.test(t.title||'')&&sFirst(t.who).toLowerCase()===f&&!isHid(D['t:'+t.id])&&daysTo(t.due)>=0&&daysTo(t.due)<=3)||null}
+function i0(L,x){const i=L.indexOf(x);return i>0&&L[0]&&L[0].must&&L[0].due===x.due}
 function mustPay(x){if(!x.link)return '';const {start}=cashWeeks(),need=payGbp(x),short=start<need;
   return '<a class="tmpay'+(short?' wait':'')+'" target="_blank" rel="noopener" href="'+esc(x.link)+'"><span class="pi">'+(short?'⏳':'💳')+'</span><span>'+esc(x.pay_label||(isInvLink(x)?'📄 Open invoice':'Pay now'))+' ↗<small>'+(short?'The bank has '+money(start,'GBP')+' right now - pay when the money is in':'Opens the payment page - you press Pay')+'</small></span></a>'}
 function mustDraftList(x){let D=(x.drafts||[]).filter(d=>d&&d.url);
@@ -2325,7 +2343,10 @@ function renderStale(upd,age){const el=$('stale');if(!el)return;if(!(age>6)){el.
   const days=Math.floor(age/24),bad=age>=48,ago=age<24?Math.round(age)+' hours old':days===1?'1 day old':days+' days old';
   const when=upd.toLocaleDateString('en-GB',{timeZone:'Europe/London',weekday:'long',day:'numeric',month:'long'});
   el.innerHTML='<div class="stale'+(bad?' bad':'')+'"><span class="sti">'+(bad?'⏸️':'⏳')+'</span><div class="stt"><b>These numbers are '+ago+'</b><span>Last filled in on '+esc(when)+'. Stock, sales and cash may have changed since - check Seller Central before you order or pay.</span></div><div class="stm" aria-hidden="true"><i style="width:'+Math.min(100,Math.round(age/72*100))+'%"></i></div></div>'}
-function renderLeaks(){const el=$('leaks');if(!el)return;const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);const L=((DATA.cfo||{}).leaks||[]).filter(x=>x&&x.date&&x.date>=wk).sort((a,b)=>a.date<b.date?1:-1);if(!L.length){el.innerHTML='';return} /* A1 29 Nov: only the last 7 days, so the card rolls over by itself */
+function renderLeaks(){const el=$('leaks');if(!el)return;const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);const L0=((DATA.cfo||{}).leaks||[]).filter(x=>x&&x.date&&x.date>=wk);
+  (DATA.payments||[]).filter(x=>x.status==='paid'&&isLeakPay(x)&&x.paid&&x.paid>=wk).forEach(x=>{const g=Math.round(payGbp(x));if(L0.some(r=>r.date===x.paid&&Math.round(+r.out||0)===g))return;
+    L0.push({date:x.paid,in:0,out:g,note:String(x.what||'').replace(/\s*\([^)]*\)\s*$/,'')+' to '+jpName(x)+'. '+(x.why||'')})});
+  const L=L0.sort((a,b)=>a.date<b.date?1:-1);if(!L.length){el.innerHTML='';return} /* A1 29 Nov: only the last 7 days, so the card rolls over by itself */
   const tin=L.reduce((s,x)=>s+(+x.in||0),0),tout=L.reduce((s,x)=>s+(paidBy(x)?0:+x.out||0),0),mx=Math.max(...L.map(x=>Math.max(+x.in||0,+x.out||0)),1),net=tin-tout;
   const say=net<0?'More went out than came in this week - '+money(-net,'GBP')+' more out.':net>0?'More came in than went out this week - '+money(net,'GBP')+' ahead.':'What came in this week all went straight back out.';
   el.innerHTML='<div class="leaks"><div class="lkh">💸 Where the money went this week</div><div class="lks">'+say+'</div>'+L.map(x=>{const d=new Date(x.date+'T00:00:00'),i=+x.in||0,o=+x.out||0;
