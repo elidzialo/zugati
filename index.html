@@ -811,6 +811,12 @@ img.nofoto{object-fit:contain!important;background:#f3f5f5}
 .pparts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 4px}.pparts .ppn{font-size:11px;font-weight:800;text-transform:uppercase;color:#565959;margin-right:2px}.pparts .ppc{display:inline-flex;flex-direction:column;align-items:center;background:#fff;border:1px solid #d5d9d9;border-radius:10px;padding:4px 10px;line-height:1.15}.pparts .ppc b{font-size:14px}.pparts .ppc small{font-size:11px;color:#007185;font-weight:700}.pparts i{font-style:normal;font-weight:800;color:#565959}
 .twwatch{display:flex;gap:10px;align-items:flex-start;margin-top:10px;background:#fde8ec;border:1px solid #f5b5c3;border-radius:10px;padding:10px 12px;font-size:14px;color:#0f1111}.twwatch .ic{font-size:18px;line-height:1.2}.twwatch b{color:#cc0c39}.twwatch small{display:block;font-size:12px;color:#565959;margin-top:2px}
 .pjust{display:flex;gap:10px;align-items:flex-start;margin-top:10px;background:#e3f3ec;border:1px solid #bfe3d5;border-radius:10px;padding:10px 12px;font-size:14px;color:#067d62}.pjust .pji{font-size:18px;line-height:1.2}.pjust b{margin-right:6px}.pjust .pjc{display:inline-block;background:#fff;border-radius:14px;padding:2px 10px;margin:2px 6px 2px 0;font-weight:700;color:#0f1111}.pjust .pjc small{color:#067d62;font-weight:700;margin-left:2px}.pjust .pjt{float:right;font-weight:800;color:#067d62}.pjust .pjc.said{background:#f3faf7;border:1px dashed #9fd3bf}.pjust .pjn{margin-top:6px;font-size:13px;color:#565959;line-height:1.35}
+.pjust.min{background:#eef8f4;border-color:#9fd8c6;color:#0b5e4a}
+.pjust .mic{display:inline-flex;align-items:baseline;gap:4px;flex-wrap:wrap;margin:6px 6px 0 0;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid #bfe3d5;color:#0f1111;font-size:13.5px;transition:transform .2s}
+.pjust .mic b{color:#067d62;margin:0}.pjust .mic small{color:#565959}.pjust .mic em{font-style:normal;font-size:11.5px;color:#c45500;font-weight:700;margin-left:2px}
+.pjust .mic.amazon{border-color:#ffd38a;background:#fffaf0}.pjust .mic.loan{background:#f4f6f6;border-color:#d5d9d9}.pjust .mic.loan b{color:#565959}
+.pjust .mic.new{background:#ff9900;border-color:#ff9900;color:#232f3e;font-weight:700;box-shadow:0 2px 8px rgba(255,153,0,.35);animation:micpop .6s ease-out}.pjust .mic.new b,.pjust .mic.new small{color:#232f3e}
+@keyframes micpop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 .btn.binv{background:#007185;color:#fff;border-color:#007185}
 .pinc{margin-top:10px;background:#e7f6ee;border-radius:10px;padding:10px 12px;font-size:14px;color:#0f1111}.pinc span{display:block;font-size:12px;color:#565959;margin-top:2px}
 .pstack{border-left:6px solid var(--c);background:var(--bg);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;scroll-margin-top:70px}
@@ -1494,9 +1500,18 @@ function readyHtml(p,big){let x;try{x=readyPay(p)}catch(e){return ''}if(!x)retur
    '<div class="rdyp"><span>💳</span><div>Balance + '+(air?'air':'freight')+' <b>'+esc(lab?orig:'~'+amt)+'</b> due <b>'+dd.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</b> ('+when+')'+(first?' - pay '+esc(sFirst(first.to))+' first':'')+
    (lab&&x.link?' <a class="rdyl" target="_blank" rel="noopener" onclick="event.stopPropagation()" href="'+esc(x.link)+'">'+(/alibaba/i.test(x.link)?'Pay on Alibaba':'Pay now')+' ↗</a>':'')+'</div></div></div>'}
 /* A1 9 Dec (A3 priority): an urgent job due in the next 3 days (Jay: 1,500 penguins READY) sits in the red banner right under the deadline dial */
-function taskMust(t){const L=String(t.detail||'').match(/[^.!?]+[.!?]+/g)||[t.detail||''],sub=L.slice(0,2).join(' ').trim(),dr=/draft/i.test(t.title||'')&&t.link;
-  return '<div class="tmi tmk"><div class="tmt"><b>📦 '+esc(t.title)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div><div class="tmr">'+dayBadge(t)+'<span class="tmok" data-dis="t:'+esc(t.id)+'" data-st="done" data-t="'+esc(t.title)+'">✓ Done</span></div>'+
-   (t.link?'<div class="tmd"><a class="pt" target="_blank" rel="noopener" href="'+esc(t.link)+'">✉ '+esc(t.link_label||(dr?'Open the '+supNice(t.who)+' draft':'Open'))+'<small>'+(dr?'Ready in Gmail - you just press Send':'Opens in a new tab')+'</small></a></div>':'')+'</div>'}
+/* A1 14 Dec: a task's Gmail draft - its own link, else the draft saved on the payment in the same email thread (t43 -> vat1 'Open the Chaim draft'), else its email when the title says draft */
+function taskDraftUrl(t){if(!/draft/i.test(t.title||''))return null;const th=s=>(String(s||'').match(/thread-[af]:[^%&+\s]+/)||[''])[0];
+  const nm=(String(t.title).match(/send the (\w+)(?: \w+)? draft/i)||[])[1];
+  if(t.link)return {u:t.link,l:t.link_label||'Open the '+(nm||supNice(t.who))+' draft'};
+  /* the task's own email is itself a draft (thread-a:r-...) - the newest one, use it (t46 Jay split) */
+  if(/thread-a:r-/.test(t.email||''))return {u:t.email,l:'Open the '+(nm||supNice(t.who))+' draft'};
+  const P=(DATA.payments||[]).find(p=>p.drafts&&p.drafts.length&&th(t.email)&&th(p.email)===th(t.email));
+  if(P){const d=P.drafts.find(d=>d&&d.url);if(d)return {u:d.url,l:d.label,n:d.note}}
+  if(t.email)return {u:t.email,l:'Open the '+(nm||supNice(t.who))+' draft'};return null}
+function taskMust(t){const L=String(t.detail||'').split(/(?<=[.!?])\s+(?=[A-Z£0-9])/),sub=L.slice(0,2).join(' ').trim(),D=taskDraftUrl(t),isS=D&&/\bsend\b/i.test(t.title||'');
+  return '<div class="tmi tmk"><div class="tmt"><b>'+(isS?'✉️ ':'📦 ')+esc(t.title)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div><div class="tmr">'+dayBadge(t)+'<span class="tmok" data-dis="t:'+esc(t.id)+'" data-st="done" data-t="'+esc(t.title)+'">✓ Done</span></div>'+
+   (D?'<div class="tmd"><a class="pt" target="_blank" rel="noopener" href="'+esc(D.u)+'">✉ '+esc(D.l)+'<small>'+esc(D.n||'Ready in Gmail - you just press Send')+'</small></a></div>':t.link?'<div class="tmd"><a class="pt" target="_blank" rel="noopener" href="'+esc(t.link)+'">'+esc(t.link_label||'Open')+'<small>Opens in a new tab</small></a></div>':'')+'</div>'}
 /* A1 11 Dec (A3 priority): once the balance + freight for stock made at the supplier is PAID (Jay p2, 10 Dec), the card and popup say so -
    'Paid 10 Dec - 1,500 flying to Amazon (FBA15N24B776)' - steps Made, label, Paid all ticked, Flying now. No pay buttons. */
 function paidReadyPay(p){const sup=sFirst(p.supplier).toLowerCase();if(sup.length<3)return null;const key=(String(p.name).toLowerCase().match(/[a-z]{4,}/g)||[]).filter(w=>!['love','gift','version','with','from'].includes(w));
@@ -1647,7 +1662,7 @@ function renderPay(){
   let ph='<div class="psum card"><div class="psumh"><b>What you owe</b><span>'+money(all,'GBP')+' in total</span></div>'+
    '<div class="psbar">'+DEF.map(d=>T[d[0]].t?'<i style="width:'+(T[d[0]].t/all*100).toFixed(1)+'%;background:'+d[4]+'"></i>':'').join('')+'</div>'+
    '<div class="pstiles">'+DEF.map(d=>'<button class="pstile" data-pgo="'+d[0]+'" style="--c:'+d[4]+';--bg:'+d[5]+'"><span class="psi">'+d[1]+'</span><span class="psl">'+d[2]+'</span><b>'+money(T[d[0]].t,'GBP')+'</b><small>'+G[d[0]].length+' item'+(G[d[0]].length===1?'':'s')+'</small>'+unk(T[d[0]].u)+'</button>').join('')+'</div>'+
-   dueStrip(P.filter(x=>!isIn(x)&&x.status!=='paid'&&!(x.status==='check'&&(x.paid||DP[x.id]==='yes'))))+justPaidHtml()+
+   dueStrip(P.filter(x=>!isIn(x)&&x.status!=='paid'&&!(x.status==='check'&&(x.paid||DP[x.id]==='yes'))))+(()=>{try{return moneyInHtml()}catch(e){return ''}})()+justPaidHtml()+
    comingHtml()+G.inc.filter(x=>!comingIn().includes(x)).map(x=>'<div class="pinc">💚 <b>'+money(x.amount,x.cur)+' coming in</b> - '+esc(x.to)+'<span>'+esc(x.amount_note||x.why||'')+'</span></div>').join('')+'</div>';
   DEF.forEach(d=>{const L=G[d[0]];if(!L.length)return;const cap=d[0]==='now'?99:2;
    ph+='<div class="pstack" id="pst-'+d[0]+'" style="--c:'+d[4]+';--bg:'+d[5]+'"><div class="psth"><span class="psi">'+d[1]+'</span><div><b>'+d[2]+'</b><small>'+d[3]+'</small></div><span class="pstt">'+money(T[d[0]].t,'GBP')+'</span></div>'+
@@ -2129,6 +2144,14 @@ function jpName(x){let n=String(x.to||'').replace(/\s*\(.*?\)/g,'').replace(/\s+
 /* A1 10 Dec (A3 priority): money that left the business (the £200 'Loan repay' to Zalo Estates) is a leak - red chip here and a row in 'Where the money went' */
 function isOilPay(x){return !!x&&!isLeakPay(x)&&/hemp oil|cocopoco.*oil/i.test((x.what||'')+' '+(x.why||''))}
 function isLeakPay(x){return !!(x&&(x.leak===true||/\bloan repay/i.test((x.what||'')+' '+(x.amount_note||''))))}
+/* A1 14 Dec (A3 priority): 'Money in - last 7 days' - green chips from DATA.money_in (real bank-feed rows + the Team Leader's payout notes).
+   Amazon payouts are the headline; loans in are shown plainly (the £5,000 that went straight out again is marked so). */
+function moneyInHtml(){const R=(DATA.money_in||[]).filter(x=>x&&x.date&&daysTo(x.date)>=-7&&daysTo(x.date)<=0).sort((a,b)=>a.date<b.date?1:-1);if(!R.length)return '';
+  const er=(((window.PAYX||DATA.payouts||{}).eu_eur)||{}).eur_gbp||.87,g=x=>x.gbp!=null?+x.gbp:x.cur==='EUR'?x.amount*er:x.cur==='USD'?x.amount*.79:+x.amount;
+  const az=R.filter(x=>x.kind==='amazon'),azT=Math.round(az.reduce((a,x)=>a+g(x),0)),nw=R.filter(x=>daysTo(x.date)===0);
+  const chip=x=>'<span class="mic '+esc(x.kind||'other')+(daysTo(x.date)===0?' new':'')+'" title="'+esc(x.note||'')+'">'+(x.kind==='amazon'?'📦 ':x.kind==='loan'?'🤝 ':'💷 ')+esc(x.from)+' <b>'+money(x.amount,x.cur||'GBP')+'</b> <small>'+(daysTo(x.date)===0?'today':esc(fmtD(new Date(x.date+'T00:00:00'))))+'</small>'+(x.tag?'<em>'+esc(x.tag)+'</em>':'')+'</span>';
+  return '<div class="pjust min"><span class="pji">💰</span><div style="flex:1;min-width:0"><b>Money in - last 7 days</b>'+(azT>0?'<span class="pjt">Amazon paid you about '+money(azT,'GBP')+'</span>':'')+
+    '<div>'+R.map(chip).join('')+'</div>'+(nw.length?'<div class="pjn">✨ New today: '+nw.map(x=>money(x.amount,x.cur||'GBP')+' from '+esc(x.from)).join(', ')+(nw.some(x=>x.keep)?' - '+esc(nw.find(x=>x.keep).keep):'')+'</div>':'')+'</div></div>'}
 function justPaidHtml(){const L0=justPaid(),L=L0.concat(recentOut(L0)).sort((a,b)=>a.paid<b.paid?1:-1);if(!L.length)return '';const tot=L.reduce((s,x)=>s+(x._said?0:payGbp(x)||0),0),LK=L.filter(isLeakPay),notes=(LK.length>1?'<div class="pjn leak">🚩 '+LK.length+' leaks - about '+money(Math.round(LK.reduce((a,x)=>a+(payGbp(x)||0),0)),'GBP')+' left the Amazon business ('+esc(LK.map(x=>jpName(x).split(/\s+/)[0]).filter((v,i,a)=>a.indexOf(v)===i).join(', '))+'). Hold these until Valentine\'s stock is paid.</div>':'')+L.map(x=>{if(isLeakPay(x))return LK.length>1?'':'<div class="pjn leak">🚩 '+esc(jpName(x))+' '+money(x.amount,x.cur||'GBP')+' is a leak: '+esc(String(x.why||'Money left the Amazon business.'))+'</div>';if(isOilPay(x))return '<div class="pjn">🫙 '+esc(jpName(x))+' is the CocoPoco hemp oil - stock, not a leak.</div>';const m=String(x.why||'').match(/Note:\s*(.+)$/i);return m?'<div class="pjn">'+(/credit card/i.test(x.to||'')?'💳 ':'ℹ️ ')+esc(m[1].charAt(0).toUpperCase()+m[1].slice(1))+'</div>':''}).join('');
   return '<div class="pjust"><span class="pji">✅</span><div style="flex:1;min-width:0"><b>Money out - last 7 days</b>'+(tot>0?'<span class="pjt">'+money(Math.round(tot),'GBP')+' paid</span>':'')+'<div>'+L.map(x=>'<span class="pjc'+(x._said?' said':'')+(isLeakPay(x)?' leak':isOilPay(x)?' oil':'')+'" title="'+esc(x.what||'')+(x._said?' - you confirmed it was paid':'')+'">'+(isLeakPay(x)?'🚩 ':/credit card/i.test(x.to||'')?'💳 ':'')+esc(jpName(x))+(isOilPay(x)?'<em>oil</em>':'')+' '+money(x.amount,x.cur||'GBP')+(x.amount2?' + '+money(x.amount2,x.cur2||'EUR'):'')+' <small>'+(x._said?'✓ confirmed ':'')+esc(x.paid_label||fmtD(new Date(x.paid+'T00:00:00')))+'</small></span>').join('')+'</div>'+notes+'</div></div>'}
 /* A1 11 Dec (A3 priority): money that is forecast to come IN (vat1 VAT refund ~£4,815, early Jan) - a green 'Money coming' chip on Today and Payments.
@@ -2210,8 +2233,12 @@ function renderToday(){try{renderDidPay()}catch(e){console.error(e)}try{renderFi
   const tbk=x=>taskFor(x)?1:0;
   const d3=(DATA.payments||[]).filter(x=>['unpaid','overdue'].includes(x.status)&&x.due&&!DIS['p:'+x.id]&&(!gated(x)||dlTop(x))&&daysTo(x.due)>=-7&&daysTo(x.due)<=3).sort((a,b)=>dlTop(b)-dlTop(a)||tbk(b)-tbk(a)||(a.due<b.due?-1:1));
   const cov=new Set(d3.map(x=>sFirst(x.to).toLowerCase())),nTop=d3.filter(dlTop).length;
-  const tk=(DATA.tasks||[]).filter(t=>t.level==='urgent'&&t.due&&!isHid(DIS['t:'+t.id])&&daysTo(t.due)>=0&&daysTo(t.due)<=3&&!cov.has(sFirst(t.who).toLowerCase())).map(t=>({_task:t,due:t.due,id:'t:'+t.id}));
-  const d3b=d3.slice(0,nTop).concat(tk,d3.slice(nTop));
+  /* A1 14 Dec (A3 priority): 'send the X draft' jobs due in the next 3 days (Jay split t46, Chaim VAT t43) join the red banner too, with their draft button.
+     Order: deadline / late must-pay (Estella) first, then the draft jobs, then other urgent notes. */
+  const sendDr=t=>/\bdraft\b/i.test(t.title||'')&&/^\s*(?:[^-:]*[-:]\s*)?send\b/i.test(t.title||'')&&!!taskDraftUrl(t);
+  const tk=(DATA.tasks||[]).filter(t=>(t.level==='urgent'||(t.level==='high'&&sendDr(t)))&&t.due&&!isHid(DIS['t:'+t.id])&&daysTo(t.due)>=0&&daysTo(t.due)<=3&&!cov.has(sFirst(t.who).toLowerCase())).sort((a,b)=>sendDr(b)-sendDr(a)||(a.due<b.due?-1:1)).map(t=>({_task:t,due:t.due,id:'t:'+t.id}));
+  const lateMust=d3.slice(nTop).filter(x=>x.must&&daysTo(x.due)<0),restD3=d3.slice(nTop).filter(x=>!lateMust.includes(x));
+  const d3b=d3.slice(0,nTop).concat(lateMust,tk,restD3);
   const d3el=$('due3');if(d3el){d3el.innerHTML=mustHtml(d3b,d3b.some(x=>daysTo(x.due)<0)?(d3b.every(x=>daysTo(x.due)<0)?'Late - pay or check it went through':'Late or due in the next 3 days'):d3b.every(x=>daysTo(x.due)===0)?'Must do today':'Pay in the next 3 days');wireDis(d3el);
     d3el.querySelectorAll('.tmust [data-dis]').forEach(b=>{const card=b.closest('.tmi'),h=b.onclick;b.onclick=e=>{e.stopPropagation();card.classList.add('gone');setTimeout(()=>h.call(b,e),350)}})}
   const d3ids=new Set(d3.map(x=>x.id));
@@ -2227,6 +2254,7 @@ function renderToday(){try{renderDidPay()}catch(e){console.error(e)}try{renderFi
   inc.forEach(x=>{h+='<div class="tsin"><span style="font-size:20px">💷</span><span>'+(daysTo(x.due)<0?'<b>'+money(x.amount,x.cur||'GBP')+' still not in</b> '+esc(String(x.to||'').replace(/^From/,'from'))+' - it was due '+fmtD(new Date(x.due+'T00:00:00'))+' ('+(-daysTo(x.due))+' days ago). Pay the cards below once it lands.':'<b>'+money(x.amount,x.cur||'GBP')+' coming in</b> '+(daysTo(x.due)===0?'today':'by '+fmtD(new Date(x.due+'T00:00:00')))+' '+esc(String(x.to||'').replace(/^From/,'from'))+'. Pay the cards below once it lands.')+'</span></div>'});
   try{h+=comingHtml()}catch(e){}
   h+='<div class="tsh">Pay this week</div>';
+  try{h+=moneyInHtml()}catch(e){}
   try{h+=justPaidHtml()}catch(e){}
   const dueL=due.filter(x=>!mustIds.includes(x.id));
   h+=dueL.length?'<div class="tpays">'+dueL.map(x=>{const gt=gated(x),g5=go5(x),late=!gt&&!g5&&daysTo(x.due)<0;return '<div class="tpay'+(late?' late':'')+(gt?' wait':'')+(g5?' go5k':'')+'" data-pid="'+esc(x.id)+'"><div class="top"><div><span class="when">'+(gt?'⏳ Waits for the £5,000':g5?'💷 £5,000 is in - pay now':whenTxt(x))+'</span><div class="who" style="margin-top:5px">'+esc(x.to)+'</div>'+failB(x,1)+halfBar(x)+'<div class="wh">'+esc(x.what)+'</div>'+(gt?'<div class="wnote">Not late - on hold until the money is in. Nothing to do yet.</div>':'')+'</div><div class="amt">'+money(payGbp(x),'GBP')+(x.cur&&x.cur!=='GBP'&&x.amount?'<small>'+money(x.amount,x.cur)+'</small>':'')+'</div></div>'+
