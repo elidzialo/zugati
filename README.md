@@ -63,3 +63,9 @@ Agents never drop fields they don't own: decrypt with `node decrypt.mjs`, change
 - `products[i].fba` `{id, to, qty, sent?, lands?, days?}` - stock already sent to an Amazon warehouse; shows in "On the way to Amazon" with the FBA id (lands = sent + 8 days if no `lands`).
 - `products[i].ship_by` `{date, what, why?}` - a supplier order that must leave by a date; countdown strip on the card and popup.
 - `products[i].card_tip` - one plain-English line shown on the card, popup and the "Order now or run out" strip ("N left" is kept live).
+
+### shipments[] (24 Dec 2026, 'On the way to Amazon' on Today)
+Every supplier shipment, one row each. ONLY the "Shipment tracker" scheduled task writes it; other agents read it and keep it.
+`{id, product (products id), qty, supplier, contact, email (supplier address), thread (Gmail thread id), fba, to, boxes?, ship (air|truck|sea), status, line (one plain sentence shown to Eli), tracking?, tracking_url? (https), shipped? (YYYY-MM-DD), lands?, need_by?, asked? (last chased), updated}`
+status: none (needs labels) | labels (labels sent, not shipped) | waiting (should have left, no tracking) | problem | moving | arriving | delivered (hidden on the page, kept for the record).
+A product with a row here is no longer drawn from valentine_orders / products[].fba in that card.

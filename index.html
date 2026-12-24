@@ -1449,7 +1449,11 @@ function wireRe(root){root.querySelectorAll('[data-rnow]').forEach(b=>b.onclick=
 function shipRows(){const S=DATA.shipping||{},M=S.methods||{},t=today(),dt=s=>s?new Date(s+'T00:00:00'):null,P=id=>DATA.products.find(p=>p.id===id),out=[],seen={};
   const pays=(DATA.payments||[]).filter(x=>x.status!=='paid'&&/air|ship|freight|truck/i.test(x.what||''));
   const words=p=>[p.id].concat((p.name||'').toLowerCase().replace(/\(.*?\)/g,'').split(/\s+/).filter(w=>w.length>4));
-  (DATA.valentine_orders||[]).forEach(o=>{const p=P(o.product);if(!p||p.account!==ACC)return;const m=M[o.ship||'air']||{};
+  /* 24 Dec: supplier shipment list - DATA.shipments[], kept by the 'Shipment tracker' task. A product listed here is not repeated by the older rules below. */
+  const RK={problem:0,waiting:1,labels:2,none:2,moving:3,arriving:4};
+  (DATA.shipments||[]).slice().sort((a,b)=>(RK[a.status]??5)-(RK[b.status]??5)).forEach(x=>{const p=P(x.product);if(!p||p.account!==ACC)return;seen[p.id]=1;if(x.status==='delivered')return;const m=M[x.ship||'air']||{};
+    out.push({p,qty:x.qty,icon:m.icon||'📦',st:'sup',x,from:dt(x.shipped),land:dt(x.lands)||(x.shipped?addD(dt(x.shipped),m.days||12):null),where:x.to?'to '+x.to:''})});
+  (DATA.valentine_orders||[]).forEach(o=>{const p=P(o.product);if(!p||p.account!==ACC||seen[p.id]===1&&(DATA.shipments||[]).some(x=>x.product===p.id))return;const m=M[o.ship||'air']||{};
     if(o.shipped||o.tracking){const sh=dt(o.shipped)||t,land=dt(o.lands||o.at_amazon)||addD(sh,m.days||12);seen[p.id]=1;
       out.push({p,qty:o.qty,icon:m.icon||'✈️',how:(m.label||'Air').toLowerCase(),st:'go',from:sh,land,tracking:o.tracking||null,turl:o.tracking_url||null});return}
     if(!o.qty||(o.ready&&dt(o.ready)>t))return;const q=[String(o.qty),n0(o.qty)],W=words(p);
@@ -1469,6 +1473,7 @@ function renderShips(){const el=$('ships');if(!el)return;let R=[];try{R=shipRows
 function shipFor(id){try{return shipRows().filter(r=>r.p.id===id)}catch(e){return []}}
 function shipBadge(r){if(!r)return '';const t=today();
   if(r.st==='go'){const ld=Math.round((r.land-t)/DAY);return '<span class="otw go">'+r.icon+' '+(ld<=0?'Landing now':'Lands ~'+shipMon(r.land))+'</span>'}
+  if(r.st==='sup'){const s=r.x.status;return '<span class="otw '+(s==='moving'||s==='arriving'?'go':'wt')+'">'+r.icon+' '+({moving:'On the way',arriving:'Arriving at Amazon',labels:'Waiting to ship',none:'Needs labels',problem:'Shipment problem'}[s]||'Tracking: waiting')+'</span>'}
   if(r.st==='fba')return '<span class="otw go">'+r.icon+' On the way</span>';
   return '<span class="otw wt">'+r.icon+' '+(r.st==='pay'?'Waiting to fly':'On the way')+'</span>'}
 /* A1 7 Dec (A3 priority): p.card_tip - one plain line the Team Leader wants on the card (e.g. CocoPoco: two-packs on the way); p.ship_by {date,what} - a supplier order that must leave by a date */
@@ -1528,7 +1533,11 @@ function shipByHtml(p,big){const rd=readyHtml(p,big);if(rd)return rd;const pr=pa
   let ro='';try{const f=forecast(p);if(f.run!=null&&f.run>=0)ro='You run out ~'+fmtD(addD(today(),f.run))}catch(e){}
   return '<div class="sby'+(n<=5?' hot':'')+(big?' big':'')+'"><div class="sbyd"><b>'+(n<=0?'!':n)+'</b><span>'+(n<=0?'today':n===1?'day':'days')+'</span></div><div class="sbyt"><b>✈️ '+esc(b.what||'New stock')+' must ship by '+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</b><small>'+(p.stock>0?n0(p.stock)+' left, ~'+(p.per_day>=1?Math.round(p.per_day):(p.per_day||0).toFixed(1))+' a day':'')+(ro?(p.stock>0?' · ':'')+esc(ro):'')+(b.why?' · '+esc(b.why):'')+'</small></div></div>'}
 function shipRowHtml(r,i){const t=today();{const nm=esc(r.p.short||r.p.name);let pct=8,trk='wait',lab='',pills='';
-    if(r.st==='go'){const tot=Math.max(1,r.land-r.from),done=Math.min(1,Math.max(0,(t-r.from)/tot));pct=Math.round(8+done*84);trk='go';const ld=Math.round((r.land-t)/DAY);
+    if(r.st==='sup'){const x=r.x,s=x.status,mv=s==='moving'||s==='arriving';pct={none:4,labels:10,waiting:22,problem:30,moving:55,arriving:90}[s]||15;trk=mv?'go':'wait';
+      if(s==='moving'&&r.from&&r.land)pct=Math.round(20+65*Math.min(1,Math.max(0,(t-r.from)/Math.max(1,r.land-r.from))));
+      lab='<div class="shl"><span>'+esc(x.supplier||'')+'</span><span>'+(mv&&r.land?'Lands ~'+shipMon(r.land):x.need_by?'Needed by '+fmtD(new Date(x.need_by+'T00:00:00')):'Date not known yet')+'</span></div>'+(x.line?'<div class="shl"><span>'+esc(x.line)+'</span></div>':'');
+      pills='<span class="shp '+(mv?'ok':'wt')+'">'+({none:'Needs FBA labels',labels:'Labels sent - not shipped yet',waiting:'Tracking: waiting for '+esc(x.contact||x.supplier||'supplier'),problem:'⚠ Needs a look',moving:'Shipped',arriving:'Amazon is checking it in'}[s]||esc(s))+'</span>'+(x.fba?'<span class="shp tk">'+esc(x.fba)+'</span>':'')+(x.tracking?(/^https:/.test(x.tracking_url||'')?'<a class="shp trk" target="_blank" rel="noopener" href="'+esc(x.tracking_url)+'">📍 '+esc(x.tracking)+' ↗</a>':'<span class="shp tk">📍 '+esc(x.tracking)+'</span>'):'')+(x.asked?'<span class="shp tk">Last asked '+fmtD(new Date(x.asked+'T00:00:00'))+'</span>':'')}
+    else if(r.st==='go'){const tot=Math.max(1,r.land-r.from),done=Math.min(1,Math.max(0,(t-r.from)/tot));pct=Math.round(8+done*84);trk='go';const ld=Math.round((r.land-t)/DAY);
       lab='<div class="shl"><span>Left '+fmtD(r.from)+'</span><span>'+(ld<=0?'Should be there now':'Lands ~'+shipMon(r.land))+'</span></div>';
       const car=((r.tracking||'').match(/^(UPS|DHL|FedEx|TNT|DPD|USPS|Royal Mail)\b/i)||[])[1];
       pills='<span class="shp ok">'+r.icon+' Shipped by '+esc(r.how)+'</span>'+(r.turl&&/^https?:/.test(r.turl)?'<a class="shp trk" target="_blank" rel="noopener" href="'+esc(r.turl)+'" title="'+esc(r.tracking||'')+'">📍 Track on '+esc(car||'the courier site')+' ↗</a>':r.tracking?(/^https?:/.test(r.tracking)?'<a class="shp tk" target="_blank" rel="noopener" href="'+esc(r.tracking)+'">📍 Track it ↗</a>':'<span class="shp tk">📍 '+esc(r.tracking)+'</span>'):'<span class="shp wt">Tracking: waiting</span>')}
